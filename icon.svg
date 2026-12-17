@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Русский Путь">
+  <rect width="512" height="512" rx="96" fill="#C8102E"/>
+  <rect x="28" y="28" width="456" height="456" rx="76" fill="none" stroke="#E8B830" stroke-width="14"/>
+  <!-- matryoshka silhouette -->
+  <g fill="#FBF3E4">
+    <circle cx="256" cy="168" r="74"/>
+    <path d="M256 236c-70 0-118 62-118 132 0 42 34 70 118 70s118-28 118-70c0-70-48-132-118-132z"/>
+  </g>
+  <!-- face -->
+  <circle cx="256" cy="176" r="56" fill="#F6D372"/>
+  <circle cx="236" cy="170" r="7" fill="#2B1D16"/>
+  <circle cx="276" cy="170" r="7" fill="#2B1D16"/>
+  <path d="M238 196q18 16 36 0" stroke="#C8102E" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <!-- kokoshnik / gold band -->
+  <path d="M190 128q66-64 132 0z" fill="#E8B830"/>
+  <!-- Cyrillic Я on belly -->
+  <text x="256" y="384" font-family="Georgia, 'Times New Roman', serif" font-size="150" font-weight="700"
+        fill="#C8102E" text-anchor="middle">Я</text>
+  <circle cx="256" cy="300" r="14" fill="#E8B830"/>
+</svg>

@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Русский Путь · Russian Path</title>
+<meta name="description" content="Learn the Russian alphabet, numbers and vocabulary — a gamified journey from beginner to intermediate.">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#C8102E">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<style>
+/* ============================================================
+   РУССКИЙ ПУТЬ — folk / matryoshka theme
+   warm cream paper · crimson · gold · cobalt  (distinct look)
+   ============================================================ */
+:root{
+  --cream:#FBF3E4; --paper:#FFFDF7; --ink:#2B1D16; --ink-soft:#6B5647;
+  --red:#C8102E; --red-dk:#9B0C23; --red-soft:#F6D9DE;
+  --gold:#E8B830; --gold-dk:#C99A17; --gold-soft:#FBEFC9;
+  --blue:#1B4F9C; --blue-soft:#DCE7F7;
+  --green:#2E7D4F; --green-soft:#DCF0E4;
+  --line:#E7D8BE; --line-dk:#D8C3A0;
+  --r:20px; --r-sm:13px;
+  --shadow:0 4px 0 rgba(43,29,22,.14);
+  --shadow-lg:0 6px 0 rgba(43,29,22,.16);
+  --font:"Baloo 2","Trebuchet MS",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"SFMono-Regular",Menlo,Consolas,monospace;
+  --nav-h:66px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{
+  font-family:var(--font); color:var(--ink); background:var(--cream);
+  background-image:radial-gradient(var(--line) 1.4px, transparent 1.4px);
+  background-size:26px 26px;
+  -webkit-font-smoothing:antialiased; overscroll-behavior:none;
+  -webkit-tap-highlight-color:transparent;
+}
+button{font-family:inherit; cursor:pointer; border:none; background:none; color:inherit}
+input,select{font-family:inherit}
+.hidden{display:none !important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- app frame ---------- */
+#app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;
+  background:var(--cream); position:relative; box-shadow:0 0 60px rgba(43,29,22,.10)}
+
+/* ---------- HUD ---------- */
+#hud{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:8px;
+  padding:10px 14px; background:linear-gradient(180deg,var(--red),var(--red-dk));
+  color:#fff; box-shadow:0 3px 0 rgba(0,0,0,.14)}
+#hud .logo{font-weight:800;font-size:15px;letter-spacing:.3px;white-space:nowrap;
+  display:flex;align-items:center;gap:6px}
+#hud .logo .m{font-size:19px;filter:drop-shadow(0 1px 0 rgba(0,0,0,.2))}
+.hud-chips{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.chip{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.16);
+  border:1.5px solid rgba(255,255,255,.34); padding:3px 9px; border-radius:999px;
+  font-size:13px;font-weight:700; line-height:1.1}
+.chip .em{font-size:14px}
+.chip.heart{background:rgba(255,255,255,.9);color:var(--red-dk);border-color:#fff}
+.chip.streak{background:var(--gold);color:#5A4405;border-color:#fff}
+.chip.xp{background:rgba(255,255,255,.16)}
+.chip .bar{width:44px;height:7px;border-radius:99px;background:rgba(0,0,0,.28);overflow:hidden}
+.chip .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#fff);transition:width .4s}
+
+/* daily goal strip */
+#daily{display:flex;align-items:center;gap:8px;background:var(--gold-soft);
+  border-bottom:2px solid var(--line); padding:7px 14px; font-size:13px; font-weight:700;
+  color:#6A4E06}
+#daily .track{flex:1;height:10px;border-radius:99px;background:#fff;border:1.5px solid var(--gold-dk);overflow:hidden}
+#daily .track i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--red));transition:width .5s}
+#daily .done{color:var(--green)}
+
+/* ---------- views ---------- */
+main{flex:1;padding:14px 14px calc(var(--nav-h) + 22px)}
+.view{animation:pop .28s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- generic cards / buttons ---------- */
+.card{background:var(--paper);border:2.5px solid var(--ink);border-radius:var(--r);
+  box-shadow:var(--shadow); padding:16px; margin-bottom:14px}
+.card h2{margin:0 0 4px;font-size:20px}
+.card .sub{color:var(--ink-soft);font-size:14px;margin:0 0 12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:var(--red);color:#fff;border:2.5px solid var(--ink);border-radius:999px;
+  padding:12px 20px;font-weight:800;font-size:16px;box-shadow:var(--shadow);
+  transition:transform .06s, box-shadow .06s}
+.btn:active{transform:translateY(4px);box-shadow:0 0 0 rgba(0,0,0,0)}
+.btn.gold{background:var(--gold);color:#3A2C02}
+.btn.blue{background:var(--blue)}
+.btn.ghost{background:var(--paper);color:var(--ink)}
+.btn.green{background:var(--green)}
+.btn.block{display:flex;width:100%}
+.btn.sm{padding:9px 15px;font-size:14px}
+.btn:disabled{opacity:.45;pointer-events:none}
+.pill{display:inline-block;background:var(--gold-soft);border:2px solid var(--ink);
+  border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}
+.tag{display:inline-block;padding:2px 9px;border-radius:8px;font-size:11px;font-weight:800;
+  text-transform:uppercase;letter-spacing:.4px}
+.tag.a1{background:var(--green-soft);color:var(--green);border:1.5px solid var(--green)}
+.tag.a2{background:var(--blue-soft);color:var(--blue);border:1.5px solid var(--blue)}
+.tag.b1{background:var(--red-soft);color:var(--red-dk);border:1.5px solid var(--red)}
+.tag.pos{background:var(--gold-soft);color:var(--gold-dk);border:1.5px solid var(--gold-dk)}
+
+/* ---------- journey / station map ---------- */
+.map{position:relative;padding:6px 2px}
+.station{display:flex;gap:12px;align-items:flex-start;position:relative;padding-bottom:16px}
+.station .rail{position:absolute;left:23px;top:34px;bottom:-6px;width:5px;border-radius:4px;
+  background:repeating-linear-gradient(var(--line-dk) 0 9px, transparent 9px 18px)}
+.station:last-child .rail{display:none}
+.dot{position:relative;z-index:2;width:48px;height:48px;border-radius:50%;flex:none;
+  display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:800;
+  border:3px solid var(--ink);background:var(--paper);box-shadow:var(--shadow)}
+.station.done .dot{background:var(--green);color:#fff}
+.station.now .dot{background:var(--gold);color:#3A2C02;animation:beat 1.6s infinite}
+.station.lock .dot{background:#EDE3D2;color:#B4A488}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.station .info{flex:1;background:var(--paper);border:2.5px solid var(--ink);border-radius:var(--r);
+  box-shadow:var(--shadow); padding:11px 13px; min-width:0}
+.station .info h3{margin:0;font-size:16px}
+.station .info p{margin:3px 0 8px;font-size:13px;color:var(--ink-soft)}
+.station.lock .info{opacity:.62}
+.station .meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;font-weight:700;color:var(--ink-soft)}
+
+/* ---------- alphabet ---------- */
+.alpha-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:9px}
+.acell{aspect-ratio:1;background:var(--paper);border:2.5px solid var(--ink);border-radius:15px;
+  box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-weight:800;transition:transform .06s; position:relative; overflow:hidden}
+.acell:active{transform:translateY(3px)}
+.acell .up{font-size:22px;line-height:1}
+.acell .lo{font-size:14px;color:var(--ink-soft);line-height:1}
+.acell.seen{background:var(--green-soft)}
+.acell.now{background:var(--gold);animation:beat 1.4s infinite}
+.acell.vowel{border-color:var(--red)}
+.acell.sign{border-color:var(--blue)}
+.acell .idx{position:absolute;top:3px;right:6px;font-size:9px;color:var(--ink-soft);font-weight:700}
+.alpha-detail{text-align:center}
+.alpha-detail .big{font-size:74px;font-weight:800;line-height:1;letter-spacing:-2px}
+.alpha-detail .big .up{color:var(--red)} .alpha-detail .big .lo{color:var(--blue)}
+.alpha-detail .say{font-size:22px;font-weight:800;color:var(--gold-dk);margin-top:4px}
+.alpha-detail .tr{font-family:var(--mono);font-size:15px;color:var(--ink-soft);margin-top:2px}
+.alpha-detail .ex{margin-top:12px;font-size:17px}
+.alpha-detail .ex b{color:var(--red-dk)}
+.alpha-detail .ex span{color:var(--ink-soft);font-size:14px;display:block}
+.alpha-nav{display:flex;gap:8px;justify-content:center;margin-top:14px}
+
+/* ---------- numbers ---------- */
+.num-hero{font-size:60px;font-weight:800;text-align:center;color:var(--red);line-height:1}
+.num-say{text-align:center;font-family:var(--mono);font-size:18px;color:var(--ink-soft);margin-top:6px}
+.num-en{text-align:center;font-size:15px;font-weight:700;margin-top:2px}
+.num-line{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.nchip{background:var(--paper);border:2.5px solid var(--ink);border-radius:13px;padding:8px 12px;
+  font-weight:800;font-size:16px;box-shadow:var(--shadow);min-width:46px;text-align:center}
+.nchip:active{transform:translateY(3px)}
+.nchip.hot{background:var(--gold)}
+
+/* ---------- quiz / game ---------- */
+.q-progress{display:flex;gap:5px;margin-bottom:12px}
+.q-progress i{flex:1;height:9px;border-radius:99px;background:var(--line);border:1.5px solid var(--line-dk)}
+.q-progress i.on{background:var(--green);border-color:var(--green)}
+.q-progress i.miss{background:var(--red);border-color:var(--red-dk)}
+.q-prompt{background:var(--paper);border:2.5px solid var(--ink);border-radius:var(--r);
+  box-shadow:var(--shadow);padding:20px 16px;text-align:center;margin-bottom:14px}
+.q-prompt .big{font-size:38px;font-weight:800;line-height:1.15}
+.q-prompt .big.sm{font-size:26px}
+.q-prompt .hint{color:var(--ink-soft);font-size:14px;margin-top:8px}
+.q-prompt .tr{font-family:var(--mono);color:var(--blue);font-size:15px;margin-top:6px}
+.speak{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;
+  border-radius:50%;background:var(--blue);color:#fff;border:3px solid var(--ink);
+  box-shadow:var(--shadow);font-size:24px;margin-top:8px}
+.speak:active{transform:translateY(3px)}
+.choices{display:grid;gap:10px}
+.choice{background:var(--paper);border:2.5px solid var(--ink);border-radius:15px;
+  box-shadow:var(--shadow);padding:14px;font-size:17px;font-weight:700;text-align:left;
+  transition:transform .06s}
+.choice:active{transform:translateY(3px)}
+.choice.right{background:var(--green-soft);border-color:var(--green)}
+.choice.wrong{background:var(--red-soft);border-color:var(--red)}
+.choice .mini{font-size:13px;color:var(--ink-soft);font-weight:600}
+.spell-row{display:flex;gap:8px;justify-content:center;margin:6px 0 4px;flex-wrap:wrap}
+.slot{min-width:34px;height:52px;border-bottom:4px solid var(--line-dk);display:flex;
+  align-items:center;justify-content:center;font-size:30px;font-weight:800;padding:0 3px}
+.slot.filled{border-color:var(--red)}
+.slot.ok{border-color:var(--green);color:var(--green)}
+.slot.no{border-color:var(--red);color:var(--red)}
+.cyr-pad{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:7px;margin-top:10px}
+.key{background:var(--paper);border:2.5px solid var(--ink);border-radius:12px;box-shadow:var(--shadow);
+  padding:11px 4px;font-size:20px;font-weight:800;text-align:center;transition:transform .06s}
+.key:active{transform:translateY(3px)}
+.key.wide{grid-column:span 2;font-size:14px}
+.feedback{border-radius:var(--r);padding:13px 15px;font-weight:700;margin-bottom:12px;
+  border:2.5px solid var(--ink);box-shadow:var(--shadow)}
+.feedback.ok{background:var(--green-soft);color:var(--green)}
+.feedback.no{background:var(--red-soft);color:var(--red-dk)}
+.feedback .corr{display:block;font-weight:800;margin-top:5px;font-size:16px}
+.feedback .say{display:block;font-weight:600;font-size:13px;color:var(--ink-soft);margin-top:3px}
+
+/* match game */
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mtile{background:var(--paper);border:2.5px solid var(--ink);border-radius:15px;box-shadow:var(--shadow);
+  padding:14px 8px;font-weight:800;font-size:16px;text-align:center;min-height:64px;
+  display:flex;align-items:center;justify-content:center;transition:transform .08s}
+.mtile.ru{color:var(--red-dk)}
+.mtile:active{transform:translateY(3px)}
+.mtile.pick{background:var(--gold-soft);border-color:var(--gold-dk)}
+.mtile.done{background:var(--green-soft);border-color:var(--green);color:var(--green);opacity:.7}
+.mtile.bad{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* flashcards */
+.flip{perspective:1200px;min-height:230px;margin-bottom:14px}
+.flip-in{position:relative;width:100%;min-height:230px;transform-style:preserve-3d;
+  transition:transform .5s cubic-bezier(.4,.2,.2,1)}
+.flip.flip-on .flip-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  background:var(--paper);border:3px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow-lg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px;text-align:center}
+.face.back{transform:rotateY(180deg);background:var(--blue-soft)}
+.face .word{font-size:44px;font-weight:800;line-height:1.1}
+.face .tr{font-family:var(--mono);color:var(--blue);font-size:16px;margin-top:8px}
+.face .en{font-size:26px;font-weight:700;margin-top:6px}
+.face .ex{font-size:14px;color:var(--ink-soft);margin-top:12px}
+.face .tap{font-size:12px;color:var(--ink-soft);margin-top:14px;text-transform:uppercase;letter-spacing:1px}
+.fc-dots{display:flex;gap:5px;justify-content:center;margin-bottom:12px}
+.fc-dots i{width:9px;height:9px;border-radius:50%;background:var(--line-dk)}
+.fc-dots i.on{background:var(--red)}
+.fc-ctrl{display:flex;gap:9px;justify-content:center}
+.fc-ctrl .btn{flex:1;max-width:150px}
+
+/* profile / stats */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--paper);border:2.5px solid var(--ink);border-radius:15px;box-shadow:var(--shadow);
+  padding:13px;text-align:center}
+.stat .v{font-size:26px;font-weight:800;color:var(--red-dk);line-height:1.1}
+.stat .k{font-size:12px;color:var(--ink-soft);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.badge-wrap{display:flex;flex-wrap:wrap;gap:9px}
+.badge{width:70px;text-align:center}
+.badge .b{width:60px;height:60px;margin:0 auto;border-radius:50%;border:3px solid var(--ink);
+  display:flex;align-items:center;justify-content:center;font-size:28px;background:var(--gold-soft);box-shadow:var(--shadow)}
+.badge.off .b{background:#EDE3D2;filter:grayscale(1);opacity:.55}
+.badge .n{font-size:10px;font-weight:800;margin-top:4px;line-height:1.1}
+.bar-row{display:flex;align-items:center;gap:9px;margin-bottom:9px;font-size:13px;font-weight:700}
+.bar-row .lbl{width:78px;flex:none;color:var(--ink-soft)}
+.bar-row .t{flex:1;height:12px;background:#fff;border:2px solid var(--ink);border-radius:99px;overflow:hidden}
+.bar-row .t i{display:block;height:100%;background:var(--green)}
+.bar-row .n{width:34px;text-align:right}
+
+/* ---------- bottom nav ---------- */
+#nav{position:fixed;bottom:0;left:0;right:0;z-index:50;max-width:560px;margin:0 auto;
+  display:flex;background:var(--paper);border-top:3px solid var(--ink);
+  box-shadow:0 -4px 0 rgba(43,29,22,.08); padding-bottom:env(safe-area-inset-bottom)}
+#nav button{flex:1;padding:9px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;
+  font-size:11px;font-weight:800;color:var(--ink-soft);border-top:3px solid transparent;margin-top:-3px}
+#nav button .ic{font-size:21px;line-height:1}
+#nav button.on{color:var(--red);border-top-color:var(--red);background:var(--red-soft)}
+
+/* ---------- modal / toast ---------- */
+#modal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
+  background:rgba(43,29,22,.5);padding:18px}
+#modal .sheet{background:var(--paper);border:3px solid var(--ink);border-radius:24px;
+  box-shadow:var(--shadow-lg);max-width:440px;width:100%;max-height:86vh;overflow:auto;padding:20px;
+  animation:pop .24s ease}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 16px);
+  z-index:90;background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;
+  font-weight:800;font-size:14px;box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;
+  transition:opacity .25s, transform .25s; max-width:90%; text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
+.confetti{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:95;overflow:hidden}
+.confetti i{position:absolute;width:9px;height:15px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.9}}
+
+/* level up banner */
+#lvl{position:fixed;inset:0;z-index:88;display:flex;align-items:center;justify-content:center;
+  background:rgba(43,29,22,.62);opacity:0;pointer-events:none;transition:opacity .3s}
+#lvl.show{opacity:1;pointer-events:auto}
+#lvl .box{background:linear-gradient(160deg,var(--gold),#F6D372);border:4px solid var(--ink);
+  border-radius:28px;padding:28px 34px;text-align:center;box-shadow:var(--shadow-lg);
+  transform:scale(.7);transition:transform .3s}
+#lvl.show .box{transform:scale(1)}
+#lvl .box .k{font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:2px;color:#6A4E06}
+#lvl .box .n{font-size:64px;font-weight:800;color:var(--red-dk);line-height:1}
+#lvl .box .t{font-size:18px;font-weight:800;color:#3A2C02;margin-top:4px}
+
+/* utility */
+.row{display:flex;gap:9px;align-items:center}
+.row.wrap{flex-wrap:wrap}
+.between{justify-content:space-between}
+.center{text-align:center}
+.mt{margin-top:12px} .mb{margin-bottom:12px}
+.muted{color:var(--ink-soft);font-size:14px}
+.big-word{font-size:40px;font-weight:800}
+@media (max-width:380px){ .q-prompt .big{font-size:32px} .face .word{font-size:36px} }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= HUD ================= -->
+  <header id="hud">
+    <div class="logo"><span class="m">🪆</span><span>Русский&nbsp;Путь</span></div>
+    <div class="hud-chips">
+      <div class="chip streak" title="Daily streak"><span class="em">🔥</span><span id="hudStreak">0</span></div>
+      <div class="chip heart" title="Hearts"><span class="em">❤️</span><span id="hudHp">5</span></div>
+      <div class="chip xp" title="Level"><span class="em">⭐</span><span id="hudLvl">1</span></div>
+      <div class="chip xp" title="Experience"><span id="hudXp">0</span><span style="opacity:.7">xp</span>
+        <span class="bar"><i id="hudXpBar" style="width:0%"></i></span></div>
+    </div>
+  </header>
+
+  <!-- ================= DAILY GOAL ================= -->
+  <div id="daily">
+    <span>🎯</span>
+    <span id="dailyLabel">Daily goal</span>
+    <span class="track"><i id="dailyBar"></i></span>
+    <span id="dailyNum">0/10</span>
+  </div>
+
+  <!-- ================= MAIN ================= -->
+  <main id="main"></main>
+
+  <!-- ================= NAV ================= -->
+  <nav id="nav">
+    <button data-go="map" class="on"><span class="ic">🗺️</span>Map</button>
+    <button data-go="alphabet"><span class="ic">Аа</span>Alphabet</button>
+    <button data-go="numbers"><span class="ic">🔢</span>Numbers</button>
+    <button data-go="words"><span class="ic">📚</span>Words</button>
+    <button data-go="me"><span class="ic">🪆</span>Me</button>
+  </nav>
+</div>
+
+<div id="modal" class="hidden"><div class="sheet" id="modalSheet"></div></div>
+<div id="toast"></div>
+<div id="lvl"><div class="box"><div class="k">Level up</div><div class="n" id="lvlN">2</div><div class="t" id="lvlT">Keep going!</div></div></div>
+<div class="confetti" id="confetti"></div>
+
+
+<script>
+/* ===== p2_data.js ===== */
+/* =========================================================================
+   РУССКИЙ ПУТЬ — content
+   Alphabet (33), Numbers 0–1000, and a graded beginner→intermediate lexicon
+   drawn from the Learner's Russian–English Dictionary (1963).
+   ========================================================================= */
+
+/* ---------------------------- ALPHABET (33) ----------------------------
+   [upper, lower, letterName, soundHint, translit, exampleRU, exampleEN, kind]
+   kind: v = vowel, c = consonant, s = sign (no sound)                     */
+const ALPHABET = [
+["А","а","а","a as in fAther","a","арбуз","watermelon","v"],
+["Б","б","бэ","b as in boy","b","банан","banana","c"],
+["В","в","вэ","v as in vine","v","вода","water","c"],
+["Г","г","гэ","g as in go","g","город","city","c"],
+["Д","д","дэ","d as in dog","d","дом","house","c"],
+["Е","е","е","ye as in yes","ye","еда","food","v"],
+["Ё","ё","ё","yo as in yOgurt","yo","ёлка","fir tree","v"],
+["Ж","ж","жэ","zh as in meaSure","zh","жук","beetle","c"],
+["З","з","зэ","z as in zoo","z","зима","winter","c"],
+["И","и","и","ee as in sEE","i","игра","game","v"],
+["Й","й","и краткое","y as in boy","y","йогурт","yogurt","c"],
+["К","к","ка","k as in kite","k","кот","cat","c"],
+["Л","л","эль","l as in lamp","l","лампа","lamp","c"],
+["М","м","эм","m as in man","m","море","sea","c"],
+["Н","н","эн","n as in no","n","небо","sky","c"],
+["О","о","о","o as in more","o","окно","window","v"],
+["П","п","пэ","p as in pet","p","парк","park","c"],
+["Р","р","эр","rolled r","r","река","river","c"],
+["С","с","эс","s as in sun","s","солнце","sun","c"],
+["Т","т","тэ","t as in top","t","тигр","tiger","c"],
+["У","у","у","oo as in bOOt","u","утро","morning","v"],
+["Ф","ф","эф","f as in fun","f","фильм","film","c"],
+["Х","х","ха","kh as in loCH","kh","хлеб","bread","c"],
+["Ц","ц","це","ts as in caTs","ts","цветок","flower","c"],
+["Ч","ч","че","ch as in church","ch","чай","tea","c"],
+["Ш","ш","ша","sh as in shoe","sh","шкаф","wardrobe","c"],
+["Щ","щ","ща","shch as in freSH Ch","shch","щенок","puppy","c"],
+["Ъ","ъ","твёрдый знак","hard sign (silent)","-","подъезд","entrance","s"],
+["Ы","ы","ы","i between sIt and sEat","y","сыр","cheese","v"],
+["Ь","ь","мягкий знак","soft sign (silent)","-","конь","horse","s"],
+["Э","э","э","e as in bet","e","этаж","floor","v"],
+["Ю","ю","ю","yu as in yOUth","yu","юг","south","v"],
+["Я","я","я","ya as in yard","ya","яблоко","apple","v"]
+];
+
+/* ------------------------------- NUMBERS -------------------------------
+   [value, russian, transcription, english]                                */
+const NUM_WORDS = [
+[0,"ноль","nol'","zero"],[1,"один","odin","one"],[2,"два","dva","two"],
+[3,"три","tri","three"],[4,"четыре","chetyre","four"],[5,"пять","pyat'","five"],
+[6,"шесть","shest'","six"],[7,"семь","sem'","seven"],[8,"восемь","vosem'","eight"],
+[9,"девять","devyat'","nine"],[10,"десять","desyat'","ten"],
+[11,"одиннадцать","odinnadtsat'","eleven"],[12,"двенадцать","dvenadtsat'","twelve"],
+[13,"тринадцать","trinadtsat'","thirteen"],[14,"четырнадцать","chetyrnadtsat'","fourteen"],
+[15,"пятнадцать","pyatnadtsat'","fifteen"],[16,"шестнадцать","shestnadtsat'","sixteen"],
+[17,"семнадцать","semnadtsat'","seventeen"],[18,"восемнадцать","vosemnadtsat'","eighteen"],
+[19,"девятнадцать","devyatnadtsat'","nineteen"],[20,"двадцать","dvadtsat'","twenty"],
+[30,"тридцать","tridtsat'","thirty"],[40,"сорок","sorok","forty"],
+[50,"пятьдесят","pyatdesyat'","fifty"],[60,"шестьдесят","shestdesyat'","sixty"],
+[70,"семьдесят","semdesyat'","seventy"],[80,"восемьдесят","vosemdesyat'","eighty"],
+[90,"девяносто","devyanosto'","ninety"],[100,"сто","sto","one hundred"],
+[200,"двести","dvesti","two hundred"],[300,"триста","trista","three hundred"],
+[400,"четыреста","chetyresta","four hundred"],[500,"пятьсот","pyat'sot'","five hundred"],
+[1000,"тысяча","tysyacha","one thousand"]
+];
+
+/* number-word building blocks used for compounds (21, 45, 300 …) */
+const NUM_ONES = ["","один","два","три","четыре","пять","шесть","семь","восемь","девять"];
+const NUM_TEENS = ["десять","одиннадцать","двенадцать","тринадцать","четырнадцать","пятнадцать",
+  "шестнадцать","семнадцать","восемнадцать","девятнадцать"];
+const NUM_TENS = ["","","двадцать","тридцать","сорок","пятьдесят","шестьдесят",
+  "семьдесят","восемьдесят","девяносто"];
+const NUM_HUNDREDS = ["","сто","двести","триста","четыреста","пятьсот","шестьсот",
+  "семьсот","восемьсот","девятьсот"];
+
+/* spell a number in Russian words (0–9999) */
+function numToRu(n){
+  if(n===0) return "ноль";
+  if(n>=1000){
+    const th=Math.floor(n/1000), rest=n%1000;
+    let s = th===1?"тысяча":(th<=4?NUM_ONES[th]+" тысячи":NUM_ONES[th]+" тысяч");
+    if(th>=5) s = NUM_ONES[th]+" тысяч";
+    return rest? s+" "+numToRu(rest): s;
+  }
+  const h=Math.floor(n/100), t=Math.floor((n%100)/10), o=n%10;
+  let parts=[];
+  if(h) parts.push(NUM_HUNDREDS[h]);
+  const teen=n%100;
+  if(teen>=10&&teen<=19){ parts.push(NUM_TEENS[teen-10]); }
+  else{ if(t) parts.push(NUM_TENS[t]); if(o) parts.push(NUM_ONES[o]); }
+  return parts.join(" ");
+}
+
+/* ------------------------------ LEXICON ---------------------------------
+   [ru, tr, en, pos, lvl, cat, exRU, exEN]
+   pos: n | v | adj | adv | pron | num | interj | prep
+   lvl: a1 | a2 | b1   cat: grouping key used by lessons/matching          */
+const WORDS = [
+/* --- basics / greetings --- */
+["здравствуйте","zdravstvuyte","hello","interj","a1","basics","Здравствуйте! Как дела?","Hello! How are you?"],
+["привет","privet","hi","interj","a1","basics","Привет, друг!","Hi, friend!"],
+["до свидания","do svidaniya","goodbye","interj","a1","basics","До свидания!","Goodbye!"],
+["пока","poka","bye (informal)","interj","a1","basics","Пока, увидимся завтра.","Bye, see you tomorrow."],
+["спасибо","spasibo","thank you","interj","a1","basics","Спасибо за помощь.","Thank you for the help."],
+["пожалуйста","pozhaluysta","please / you're welcome","interj","a1","basics","Вот, пожалуйста.","Here you are."],
+["извините","izvinite","excuse me / sorry","interj","a1","basics","Извините, где метро?","Excuse me, where is the metro?"],
+["да","da","yes","adv","a1","basics","Да, конечно.","Yes, of course."],
+["нет","net","no","adv","a1","basics","Нет, спасибо.","No, thank you."],
+["хорошо","khorosho","good / well","adv","a1","basics","Всё хорошо.","Everything is fine."],
+["плохо","plokho","bad / badly","adv","a1","basics","Мне плохо.","I feel bad."],
+["можно","mozhno","may I / is it allowed","adv","a1","basics","Можно здесь сесть?","May I sit here?"],
+["нельзя","nelzya","not allowed","adv","a1","basics","Здесь нельзя курить.","You may not smoke here."],
+["конечно","konechno","of course","adv","a1","basics","Конечно, помогу.","Of course, I'll help."],
+["меня зовут","menya zovut","my name is","phrase","a1","basics","Меня зовут Анна.","My name is Anna."],
+["доброе утро","dobroye utro","good morning","phrase","a1","basics","Доброе утро!","Good morning!"],
+["добрый вечер","dobryy vecher","good evening","phrase","a1","basics","Добрый вечер!","Good evening!"],
+["спокойной ночи","spokoynoy nochi","good night","phrase","a1","basics","Спокойной ночи!","Good night!"],
+["как дела","kak dela","how are you","phrase","a1","basics","Привет! Как дела?","Hi! How are you?"],
+["ничего","nichego","it's nothing / it's okay","adv","a1","basics","Ничего, не страшно.","It's okay, no problem."],
+/* --- pronouns & question words --- */
+["я","ya","I","pron","a1","basics","Я читаю.","I am reading."],
+["ты","ty","you (informal)","pron","a1","basics","Ты друг?","Are you a friend?"],
+["он","on","he","pron","a1","basics","Он дома.","He is at home."],
+["она","ona","she","pron","a1","basics","Она студентка.","She is a student."],
+["мы","my","we","pron","a1","basics","Мы идём.","We are walking."],
+["вы","vy","you (formal/plural)","pron","a1","basics","Вы из России?","Are you from Russia?"],
+["они","oni","they","pron","a1","basics","Они работают.","They are working."],
+["это","e'to","this / it","pron","a1","basics","Это книга.","This is a book."],
+["кто","kto","who","pron","a1","basics","Кто это?","Who is this?"],
+["что","chto","what","pron","a1","basics","Что это?","What is this?"],
+["где","gde","where","pron","a1","basics","Где ты живёшь?","Where do you live?"],
+["когда","kogda","when","pron","a1","basics","Когда урок?","When is the lesson?"],
+["почему","pochemu","why","pron","a1","basics","Почему ты молчишь?","Why are you silent?"],
+["как","kak","how","pron","a1","basics","Как тебя зовут?","What is your name?"],
+["который","kotoryy","which / which one","pron","a2","basics","Какой номер вам нужен?","Which room do you need?"],
+/* --- family --- */
+["семья","sem'ya","family","n","a1","family","Моя большая семья.","My big family."],
+["мама","mama","mom","n","a1","family","Мама готовит обед.","Mom is cooking lunch."],
+["папа","papa","dad","n","a1","family","Папа читает газету.","Dad is reading the newspaper."],
+["брат","brat","brother","n","a1","family","Мой брат студент.","My brother is a student."],
+["сестра","sestra","sister","n","a1","family","Сестра работает в школе.","My sister works at a school."],
+["сын","syn","son","n","a1","family","Их сын учится.","Their son is studying."],
+["дочь","doch'","daughter","n","a1","family","Её дочь поёт.","Her daughter sings."],
+["бабушка","babushka","grandmother","n","a1","family","Бабушка печёт пироги.","Grandmother bakes pies."],
+["дедушка","dedushka","grandfather","n","a1","family","Дедушка живёт в деревне.","Grandfather lives in the village."],
+["родители","roditeli","parents","n","a1","family","Мои родители в городе.","My parents are in the city."],
+["муж","muzh","husband","n","a1","family","Её муж врач.","Her husband is a doctor."],
+["жена","zhena","wife","n","a1","family","Его жена учителя.","His wife is a teacher."],
+["ребёнок","rebenok","child","n","a1","family","Ребёнок спит.","The child is sleeping."],
+["дети","deti","children","n","a1","family","Дети играют во дворе.","The children play in the yard."],
+["друг","drug","friend","n","a1","family","Он мой лучший друг.","He is my best friend."],
+["подруга","podruga","girlfriend / female friend","n","a1","family","Моя подруга из Москвы.","My friend is from Moscow."],
+["сосед","sosed","neighbour","n","a2","family","Сосед шумит.","The neighbour is being noisy."],
+["внук","vnuk","grandson","n","a2","family","Их внук маленький.","Their grandson is small."],
+["внучка","vnuchka","granddaughter","n","a2","family","Внучка рисует.","The granddaughter is drawing."],
+/* --- colours --- */
+["красный","krasnyy","red","adj","a1","colors","Красная машинa.","A red car."],
+["синий","siniy","blue","adj","a1","colors","Синее небо.","The sky is blue."],
+["зелёный","zelyonyy","green","adj","a1","colors","Зелёный лес.","A green forest."],
+["жёлтый","zheltyy","yellow","adj","a1","colors","Жёлтые цветы.","Yellow flowers."],
+["чёрный","chernyy","black","adj","a1","colors","Чёрный хлеб.","Black bread."],
+["белый","belyy","white","adj","a1","colors","Белый снег.","White snow."],
+["серый","seryy","grey","adj","a1","colors","Серый волк.","A grey wolf."],
+["коричневый","korichnevy","brown","adj","a2","colors","Коричневый стол.","A brown table."],
+["оранжевый","oranzhevyy","orange","adj","a2","colors","Оранжевый апельсин.","An orange fruit."],
+["розовый","rozovyy","pink","adj","a2","colors","Розовое платье.","A pink dress."],
+["фиолетовый","fioletovyy","purple","adj","a2","colors","Фиолетовый сумрак.","Purple dusk."],
+["голубой","goluboy","light blue","adj","a2","colors","Голубая река.","A light-blue river."],
+/* --- animals --- */
+["собака","sobaka","dog","n","a1","animals","Собака гуляет.","The dog is walking."],
+["кот","kot","cat (m)","n","a1","animals","Кот спит на диване.","The cat sleeps on the sofa."],
+["кошка","koshka","cat (f)","n","a1","animals","Кошка пьёт молоко.","The cat drinks milk."],
+["птица","ptitsa","bird","n","a1","animals","Птица поёт.","The bird sings."],
+["рыба","ryba","fish","n","a1","animals","Рыба плавает в реке.","The fish swims in the river."],
+["лошадь","loshad'","horse","n","a1","animals","Лошадь бежит.","The horse runs."],
+["корова","korova","cow","n","a1","animals","Корова даёт молоко.","The cow gives milk."],
+["свинья","svinya","pig","n","a1","animals","Свинья ест.","The pig eats."],
+["овца","ovtsa","sheep","n","a2","animals","Овца даёт шерсть.","The sheep gives wool."],
+["курица","kuritsa","chicken","n","a1","animals","Курица несёт яйца.","The chicken lays eggs."],
+["утка","utka","duck","n","a2","animals","Утка плавает по озеру.","The duck swims on the lake."],
+["заяц","zayats","hare","n","a2","animals","Заяц прыгает.","The hare jumps."],
+["волк","volk","wolf","n","a1","animals","Волк воет на луну.","The wolf howls at the moon."],
+["медведь","medved'","bear","n","a1","animals","Медведь спит зимой.","The bear sleeps in winter."],
+["лев","lev","lion","n","a2","animals","Лев — царь зверей.","The lion is the king of beasts."],
+["тигр","tigr","tiger","n","a1","animals","Тигр охотится.","The tiger hunts."],
+["слон","slon","elephant","n","a1","animals","Слон пьёт воду.","The elephant drinks water."],
+["мышь","mysh'","mouse","n","a2","animals","Мышь прячется.","The mouse hides."],
+["змея","zmeya","snake","n","a2","animals","Змея ползёт.","The snake crawls."],
+["жук","zhuk","beetle","n","a2","animals","Жук сидит на листе.","The beetle sits on a leaf."],
+["бабочка","babochka","butterfly","n","a1","animals","Бабочка летит к цветам.","The butterfly flies to the flowers."],
+["щенок","shchenok","puppy","n","a2","animals","Щенок играет.","The puppy plays."],
+["рыбка","rybka","little fish","n","a1","animals","Золотая рыбка.","A goldfish."],
+/* --- food & drink --- */
+["хлеб","khleb","bread","n","a1","food","Я ем чёрный хлеб.","I eat black bread."],
+["вода","voda","water","n","a1","food","Стакан воды.","A glass of water."],
+["молоко","moloko","milk","n","a1","food","Кофе с молоком.","Coffee with milk."],
+["чай","chay","tea","n","a1","food","Чашка чая.","A cup of tea."],
+["кофе","kofe","coffee","n","a1","food","Я пью кофе.","I drink coffee."],
+["сахар","sakhar","sugar","n","a1","food","Чай без сахара.","Tea without sugar."],
+["соль","sol'","salt","n","a1","food","Соль на столе.","Salt on the table."],
+["масло","maslo","butter / oil","n","a1","food","Хлеб с маслом.","Bread with butter."],
+["сыр","syr","cheese","n","a1","food","Кусок сыра.","A piece of cheese."],
+["мясо","myaso","meat","n","a1","food","Жареное мясо.","Fried meat."],
+["яйцо","yaytso","egg","n","a1","food","Варёное яйцо.","A boiled egg."],
+["рис","ris","rice","n","a2","food","Тарелка риса.","A plate of rice."],
+["картошка","kartoshka","potato","n","a1","food","Жареная картошка.","Fried potatoes."],
+["помидор","pomidor","tomato","n","a1","food","Свежий помидор.","A fresh tomato."],
+["огурец","ogurets","cucumber","n","a1","food","Солёный огурец.","A pickled cucumber."],
+["лук","luk","onion","n","a2","food","Лук режут.","They cut the onion."],
+["морковь","morkov'","carrot","n","a1","food","Морковь для супа.","A carrot for the soup."],
+["капуста","kapusta","cabbage","n","a2","food","Капуста в супе.","Cabbage in the soup."],
+["яблоко","yabloko","apple","n","a1","food","Красное яблоко.","A red apple."],
+["банан","banana","banana","n","a1","food","Спелый банан.","A ripe banana."],
+["апельсин","apelsin","orange (fruit)","n","a1","food","Апельсин на тарелке.","An orange on the plate."],
+["груша","grusha","pear","n","a2","food","Сладкая груша.","A sweet pear."],
+["виноград","vinograd","grapes","n","a2","food","Гроздь винограда.","A bunch of grapes."],
+["ягода","yagoda","berry","n","a2","food","Лесная ягода.","A forest berry."],
+["торт","tort","cake","n","a1","food","Шоколадный торт.","A chocolate cake."],
+["пирог","pirog","pie","n","a1","food","Пирог с яблоками.","An apple pie."],
+["суп","sup","soup","n","a1","food","Горячий суп.","Hot soup."],
+["каша","kasha","porridge","n","a2","food","Утренняя каша.","Morning porridge."],
+["борщ","borsch","borscht","n","a2","food","Украинский борщ.","Ukrainian borscht."],
+["пельмени","pelmeni","dumplings","n","a2","food","Домашние пельмени.","Homemade dumplings."],
+["блин","blin","pancake","n","a2","food","Блин с вареньем.","A pancake with jam."],
+["конфета","konfeta","sweet / candy","n","a1","food","Шоколадная конфета.","A chocolate sweet."],
+["печенье","pechen'ye","biscuit / cookie","n","a2","food","Свежее печенье.","Fresh cookies."],
+["вино","vino","wine","n","a2","food","Красное вино.","Red wine."],
+["пиво","pivo","beer","n","a2","food","Стакан пива.","A glass of beer."],
+["сок","sok","juice","n","a1","food","Яблочный сок.","Apple juice."],
+["завтрак","zavtrak","breakfast","n","a1","food","Позавтракать — поесть.","To have breakfast."],
+["обед","obed","lunch","n","a1","food","Время обеда.","Lunch time."],
+["ужин","uzhin","dinner","n","a1","food","Поздний ужин.","A late dinner."],
+/* --- home --- */
+["дом","dom","house / home","n","a1","home","Наш дом большой.","Our house is big."],
+["квартира","kvartira","flat / apartment","n","a1","home","Квартира на пятом этаже.","A flat on the fifth floor."],
+["комната","komnata","room","n","a1","home","Светлая комната.","A bright room."],
+["кухня","kukhnya","kitchen","n","a1","home","Мама на кухне.","Mom is in the kitchen."],
+["ванная","vannaya","bathroom","n","a2","home","Ванная комната.","The bathroom."],
+["туалет","tualet","toilet","n","a2","home","Где туалет?","Where is the toilet?"],
+["окно","okno","window","n","a1","home","Открой окно.","Open the window."],
+["дверь","dver'","door","n","a1","home","Закрой дверь.","Close the door."],
+["стол","stol","table","n","a1","home","Книга на столе.","The book is on the table."],
+["стул","stul","chair","n","a1","home","Садись на стул.","Sit on the chair."],
+["кровать","krovat'","bed","n","a1","home","Спать в кровати.","To sleep in bed."],
+["шкаф","shkaf","wardrobe","n","a1","home","Одежда в шкафу.","Clothes in the wardrobe."],
+["пол","pol","floor","n","a2","home","Кот на полу.","The cat is on the floor."],
+["потолок","potolok","ceiling","n","a2","home","Лампа на потолке.","A lamp on the ceiling."],
+["стена","stena","wall","n","a2","home","Картина на стене.","A picture on the wall."],
+["лестница","lestnitsa","stairs","n","a2","home","Лестница наверх.","Stairs upstairs."],
+["крыша","krysha","roof","n","a2","home","Снег на крыше.","Snow on the roof."],
+["сад","sad","garden","n","a1","home","Яблони в саду.","Apple trees in the garden."],
+["гараж","garazh","garage","n","a2","home","Машина в гараже.","The car is in the garage."],
+["ключ","klyuch","key","n","a1","home","Ключ от двери.","The key to the door."],
+["свет","svet","light","n","a2","home","Включи свет.","Turn on the light."],
+["зеркало","zerkalo","mirror","n","a2","home","Смотри в зеркало.","Look in the mirror."],
+["подушка","podushka","pillow","n","a2","home","Мягкая подушка.","A soft pillow."],
+["одеяло","odeyalo","blanket","n","a2","home","Тёплое одеяло.","A warm blanket."],
+/* --- body --- */
+["голова","golova","head","n","a1","body","Болит голова.","My head hurts."],
+["лицo","litso","face","n","a1","body","Лицо усталое.","The face is tired."],
+["глаз","glaz","eye","n","a1","body","Большие глаза.","Big eyes."],
+["ухо","ukho","ear","n","a1","body","Правое ухо.","The right ear."],
+["нос","nos","nose","n","a1","body","Красный нос.","A red nose."],
+["рот","rot","mouth","n","a1","body","Открой рот.","Open your mouth."],
+["зуб","zub","tooth","n","a1","body","Чистить зубы.","To brush teeth."],
+["язык","yazyk","tongue / language","n","a1","body","Русский язык.","The Russian language."],
+["шея","sheya","neck","n","a2","body","Шея болит.","The neck hurts."],
+["плечо","plecho","shoulder","n","a2","body","Плечо тяжёлое.","The shoulder is heavy."],
+["рука","ruka","hand / arm","n","a1","body","Правая рука.","The right hand."],
+["палец","palets","finger","n","a1","body","Указательный палец.","The index finger."],
+["нога","noga","leg / foot","n","a1","body","Левая нога.","The left leg."],
+["колено","koleno","knee","n","a2","body","Укол в колено.","A shot in the knee."],
+["сердце","sertse","heart","n","a1","body","Счастливое сердце.","A happy heart."],
+["живот","zhivot","belly / stomach","n","a2","body","Болит живот.","My stomach hurts."],
+["спина","spina","back","n","a2","body","Прямая спина.","A straight back."],
+["волосы","volosy","hair","n","a1","body","Длинные волосы.","Long hair."],
+["бровь","brov'","eyebrow","n","a2","body","Высокая бровь.","A high eyebrow."],
+["губа","guba","lip","n","a2","body","Красные губы.","Red lips."],
+/* --- clothes --- */
+["одежда","odezhda","clothing","n","a2","clothes","Летняя одежда.","Summer clothing."],
+["рубашка","rubashka","shirt","n","a1","clothes","Белая рубашка.","A white shirt."],
+["брюки","bryuki","trousers","n","a1","clothes","Синие брюки.","Blue trousers."],
+["юбка","yubka","skirt","n","a1","clothes","Красная юбка.","A red skirt."],
+["платье","plat'ye","dress","n","a1","clothes","Вечернее платье.","An evening dress."],
+["куртка","kurtka","jacket","n","a1","clothes","Тёплая куртка.","A warm jacket."],
+["пальто","pal'to","coat","n","a1","clothes","Длинное пальто.","A long coat."],
+["шапка","shapka","hat / cap","n","a1","clothes","Зимняя шапка.","A winter hat."],
+["перчатки","perchatki","gloves","n","a2","clothes","Варежки и перчатки.","Mittens and gloves."],
+["носки","noski","socks","n","a1","clothes","Шерстяные носки.","Woollen socks."],
+["ботинки","botinki","boots","n","a1","clothes","Кожаные ботинки.","Leather boots."],
+["туфли","tufli","shoes (dress)","n","a2","clothes","Новые туфли.","New shoes."],
+["очки","ochki","glasses","n","a1","clothes","Очки на носу.","Glasses on the nose."],
+["сумка","sumka","bag","n","a1","clothes","Женская сумка.","A handbag."],
+["кошелек","koshelek","wallet","n","a2","clothes","Кошелёк в кармане.","A wallet in the pocket."],
+["зонтик","zontik","umbrella","n","a1","clothes","Зонт от дождя.","An umbrella from the rain."],
+/* --- time --- */
+["время","vremya","time","n","a1","time","Сколько времени?","What time is it?"],
+["день","den'","day","n","a1","time","Хороший день.","A good day."],
+["ночь","noch'","night","n","a1","time","Тёмная ночь.","A dark night."],
+["утро","utro","morning","n","a1","time","Раннее утро.","An early morning."],
+["вечер","vecher","evening","n","a1","time","Вечером дома.","At home in the evening."],
+["неделя","nedelya","week","n","a1","time","Целая неделя.","A whole week."],
+["месяц","mesyats","month","n","a1","time","Этот месяц.","This month."],
+["год","god","year","n","a1","time","Новый год.","New Year."],
+["час","chas","hour / o'clock","n","a1","time","Который час?","What time is it?"],
+["минута","minuta","minute","n","a1","time","Одну минуту.","One minute."],
+["праздник","prazdnik","holiday","n","a2","time","Государственный праздник.","A state holiday."],
+["день рождения","den' rozhdeniya","birthday","n","a1","time","С днём рождения!","Happy birthday!"],
+["сегодня","segodnya","today","adv","a1","time","Сегодня холодно.","Today it is cold."],
+["вчера","vchera","yesterday","adv","a1","time","Вчера я читал.","Yesterday I read."],
+["завтра","zavtra","tomorrow","adv","a1","time","Увидимся завтра.","See you tomorrow."],
+["сейчас","seychas","now","adv","a1","time","Сейчас иду.","I'm coming now."],
+["потом","potom","then / later","adv","a1","time","Потом посмотрим.","We'll see later."],
+["всегда","vsegda","always","adv","a2","time","Я всегда опаздываю.","I'm always late."],
+["никогда","nikogda","never","adv","a2","time","Я никогда не курю.","I never smoke."],
+["иногда","inogda","sometimes","adv","a2","time","Иногда гуляю.","Sometimes I walk."],
+["часто","chasto","often","adv","a2","time","Часто читаю.","I often read."],
+["редко","redko","rarely","adv","a2","time","Редко болею.","I'm rarely ill."],
+["уже","uzhe","already","adv","a2","time","Уже поздно.","It's already late."],
+["ещё","eshche","still / yet","adv","a2","time","Ещё раз, пожалуйста.","Once again, please."],
+/* --- verbs --- */
+["быть","byt'","to be","v","a1","verbs","Я студент.","I am a student."],
+["идти","idti","to go (on foot)","v","a1","verbs","Я иду в школу.","I'm going to school."],
+["ходить","khodit'","to walk / go (regular)","v","a1","verbs","Он ходит в парк.","He walks to the park."],
+["ехать","yekhat'","to go (by transport)","v","a1","verbs","Мы едем в город.","We're going to the city."],
+["бежать","bezhat'","to run","v","a2","verbs","Ребёнок бежит домой.","The child runs home."],
+["делать","delat'","to do / make","v","a1","verbs","Что делаешь?","What are you doing?"],
+["сказать","skazat'","to say","v","a1","verbs","Скажи правду.","Tell the truth."],
+["говорить","govorit'","to speak / talk","v","a1","verbs","Говори медленно.","Speak slowly."],
+["знать","znat'","to know","v","a1","verbs","Я знаю ответ.","I know the answer."],
+["хотеть","khotet'","to want","v","a1","verbs","Хочешь чаю?","Do you want some tea?"],
+["мочь","moch'","to be able to","v","a1","verbs","Я могу помочь.","I can help."],
+["видеть","videt'","to see","v","a1","verbs","Я вижу гору.","I see a mountain."],
+["смотреть","smotret'","to watch / look","v","a1","verbs","Смотри на небо.","Look at the sky."],
+["слушать","slushat'","to listen","v","a1","verbs","Слушай музыку.","Listen to the music."],
+["слышать","slyshat'","to hear","v","a1","verbs","Я слышу голос.","I hear a voice."],
+["читать","chitat'","to read","v","a1","verbs","Читай книгу.","Read the book."],
+["писать","pisat'","to write","v","a1","verbs","Пиши письмо.","Write a letter."],
+["понимать","ponimat'","to understand","v","a1","verbs","Понимаю по-русски.","I understand Russian."],
+["учить","uchit'","to learn / teach","v","a1","verbs","Учи слова.","Learn the words."],
+["учиться","uchit'sya","to study","v","a1","verbs","Учусь в университете.","I study at university."],
+["есть","est'","to eat","v","a1","verbs","Что едим?","What shall we eat?"],
+["пить","pit'","to drink","v","a1","verbs","Пей воду.","Drink water."],
+["спать","spat'","to sleep","v","a1","verbs","Спать два часа.","Sleep for two hours."],
+["жить","zhit'","to live","v","a1","verbs","Живу в Москве.","I live in Moscow."],
+["любить","lyubit'","to love / like","v","a1","verbs","Люблю чай.","I love tea."],
+["работать","rabotat'","to work","v","a1","verbs","Работаю в банке.","I work at a bank."],
+["играть","igrat'","to play","v","a1","verbs","Играть в футбол.","To play football."],
+["петь","pet'","to sing","v","a2","verbs","Она поёт красиво.","She sings beautifully."],
+["танцевать","tancevat'","to dance","v","a2","verbs","Танцуем всю ночь.","We dance all night."],
+["готовить","gotovit'","to cook","v","a1","verbs","Готовить ужин.","To cook dinner."],
+["покупать","pokupat'","to buy","v","a1","verbs","Покупать хлеб.","To buy bread."],
+["продавать","prodavat'","to sell","v","a2","verbs","Продавать газеты.","To sell newspapers."],
+["открывать","otkryvat'","to open","v","a1","verbs","Открой дверь.","Open the door."],
+["закрывать","zakryvat'","to close","v","a1","verbs","Закрой окно.","Close the window."],
+["начинать","nachinat'","to begin","v","a2","verbs","Начинай урок.","Begin the lesson."],
+["закончить","zakonchit'","to finish","v","a2","verbs","Закончить работу.","Finish the work."],
+["помогать","pomogat'","to help","v","a1","verbs","Помоги мне.","Help me."],
+["звонить","zvonit'","to call / phone","v","a1","verbs","Звони мне вечером.","Call me in the evening."],
+["стоять","stoyat'","to stand / cost","v","a1","verbs","Он стоит у окна.","He stands by the window."],
+["сидеть","sidet'","to sit","v","a1","verbs","Сиди тихо.","Sit quietly."],
+["думать","dumat'","to think","v","a1","verbs","Думаю о тебе.","I think of you."],
+["помнить","pomnit'","to remember","v","a2","verbs","Помню его имя.","I remember his name."],
+["забыть","zabyt'","to forget","v","a2","verbs","Не забыть ключи!","Don't forget the keys!"],
+["ждать","zhdat'","to wait","v","a1","verbs","Жди меня здесь.","Wait for me here."],
+["искать","iskat'","to look for","v","a1","verbs","Ищу работу.","I'm looking for a job."],
+["найти","nayti","to find","v","a1","verbs","Найти выход.","Find the way out."],
+["выбирать","vybirat'","to choose","v","a2","verbs","Выбирать подарок.","To choose a gift."],
+["понравиться","ponravit'sya","to like / please","v","a1","verbs","Мне понравился фильм.","I liked the film."],
+["встречать","vstrechat'","to meet","v","a2","verbs","Встречать друга.","To meet a friend."],
+["покинуть","pokinut'","to leave","v","b1","verbs","Покинуть дом.","To leave the home."],
+["возвращаться","vozvrashchat'sya","to return","v","b1","verbs","Возвращаться домой.","To return home."],
+["обсуждать","obsuzhdat'","to discuss","v","b1","verbs","Обсуждать план.","To discuss a plan."],
+["планировать","planirovat'","to plan","v","b1","verbs","Планировать поездку.","To plan a trip."],
+["предлагать","predlagat'","to offer","v","b1","verbs","Предлагать помощь.","To offer help."],
+["соглашаться","soglashat'sya","to agree","v","b1","verbs","Согласен с тобой.","I agree with you."],
+["напоминать","napominat'","to remind","v","b1","verbs","Напомни завтра.","Remind me tomorrow."],
+["замечать","zamechat'","to notice","v","b1","verbs","Замечать детали.","To notice details."],
+["рассказывать","rasskazyvat'","to tell / narrate","v","a2","verbs","Расскожи историю.","Tell a story."],
+["отвечать","otvechat'","to answer","v","a1","verbs","Отвечай на вопросы.","Answer the questions."],
+["спрашивать","sprashivat'","to ask","v","a1","verbs","Спрашивай дорогу.","Ask the way."],
+["надеяться","nadeyat'sya","to hope","v","b1","verbs","Надеюсь на тебя.","I count on you."],
+["бояться","boyat'sya","to be afraid","v","b1","verbs","Не бойся.","Don't be afraid."],
+["удивляться","udivlyat'sya","to be surprised","v","b1","verbs","Удивляюсь результату.","I'm surprised by the result."],
+["строить","stroit'","to build","v","b1","verbs","Строить мост.","To build a bridge."],
+["ломать","lomat'","to break","v","b1","verbs","Не ломай игрушку.","Don't break the toy."],
+["чинить","chinit'","to repair","v","b1","verbs","Чинить часы.","To repair a watch."],
+["мыть","myt'","to wash","v","a2","verbs","Мыть руки.","Wash your hands."],
+["резать","rezat'","to cut","v","a2","verbs","Резать хлеб.","Cut the bread."],
+["класть","kladit'","to put / place","v","a2","verbs","Класть книги на стол.","Put books on the table."],
+["брать","brat'","to take","v","a1","verbs","Возьми зонт.","Take an umbrella."],
+["давать","davat'","to give","v","a1","verbs","Дай мне ручку.","Give me a pen."],
+["получать","poluchat'","to receive","v","a2","verbs","Получать письма.","To receive letters."],
+["терять","teryat'","to lose","v","a2","verbs","Не теряй время.","Don't waste time."],
+["находить","nakhodit'","to find (impf)","v","a2","verbs","Находить ответы.","To find answers."],
+["выходить","vykhodit'","to go out / exit","v","a2","verbs","Выходить из дома.","To leave the house."],
+["входить","vkhodit'","to enter","v","a2","verbs","Входить в комнату.","To enter the room."],
+["подниматься","podnimat'sya","to climb / go up","v","b1","verbs","Подниматься по лестнице.","To climb the stairs."],
+["смеяться","smeyat'sya","to laugh","v","a2","verbs","Смейся от души.","Laugh from the heart."],
+["плакать","plakat'","to cry","v","a1","verbs","Ребёнок плачет.","The child is crying."],
+["улыбаться","ulybat'sya","to smile","v","a2","verbs","Улыбнись мне.","Smile at me."],
+["целовать","tselovat'","to kiss","v","b1","verbs","Целовать ребёнка.","To kiss the child."],
+/* --- adjectives --- */
+["большой","bol'shoy","big","adj","a1","adj","Большой дом.","A big house."],
+["маленький","malen'kiy","small","adj","a1","adj","Маленький котёнок.","A small kitten."],
+["хороший","khoroshiy","good","adj","a1","adj","Хорошая погода.","Good weather."],
+["плохой","plokhoy","bad","adj","a1","adj","Плохая новость.","Bad news."],
+["новый","novyy","new","adj","a1","adj","Новый друг.","A new friend."],
+["старый","staryy","old (things)","adj","a1","adj","Старый замок.","An old castle."],
+["молодой","molodoy","young","adj","a1","adj","Молодой учитель.","A young teacher."],
+["красивый","krasivyy","beautiful","adj","a1","adj","Красивый город.","A beautiful city."],
+["скучный","skuchnyy","boring","adj","a2","adj","Скучный урок.","A boring lesson."],
+["интересный","interesnyy","interesting","adj","a1","adj","Интересная книга.","An interesting book."],
+["лёгкий","legkiy","easy / light","adj","a1","adj","Лёгкое задание.","An easy task."],
+["трудный","trudnyy","difficult","adj","a1","adj","Трудный вопрос.","A difficult question."],
+["быстрый","bystryy","fast","adj","a2","adj","Быстрый поезд.","A fast train."],
+["медленный","medlennyy","slow","adj","a2","adj","Медленная речь.","Slow speech."],
+["дорогой","dorogoy","expensive / dear","adj","a1","adj","Дорогой ресторан.","An expensive restaurant."],
+["дешёвый","deshevyy","cheap","adj","a2","adj","Дешёвый билет.","A cheap ticket."],
+["тёплый","teplyy","warm","adj","a1","adj","Тёплый кофе.","Warm coffee."],
+["холодный","kholodnyy","cold","adj","a1","adj","Холодная вода.","Cold water."],
+["горячий","gorachiy","hot","adj","a1","adj","Горячий суп.","Hot soup."],
+["свежий","svezhiy","fresh","adj","a2","adj","Свежий хлеб.","Fresh bread."],
+["высокий","vysokiy","tall / high","adj","a1","adj","Высокое дерево.","A tall tree."],
+["низкий","nizkiy","low / short","adj","a2","adj","Низкий голос.","A low voice."],
+["длинный","dlinnyy","long","adj","a1","adj","Длинная дорога.","A long road."],
+["короткий","korotkiy","short","adj","a1","adj","Короткий ответ.","A short answer."],
+["широкий","shirokiy","wide","adj","a2","adj","Широкая улица.","A wide street."],
+["густой","gustoy","thick / dense","adj","a2","adj","Густой туман.","Thick fog."],
+["тихий","tikhoy","quiet","adj","a1","adj","Тихая комната.","A quiet room."],
+["громкий","gromkiy","loud","adj","a2","adj","Громкий голос.","A loud voice."],
+["весёлый","veselyy","cheerful","adj","a1","adj","Весёлая песня.","A cheerful song."],
+["грустный","grustnyy","sad","adj","a1","adj","Грустная история.","A sad story."],
+["умный","umnyy","clever","adj","a2","adj","Умный мальчик.","A clever boy."],
+["глупый","glupyy","silly","adj","a2","adj","Глупый вопрос.","A silly question."],
+["сильный","sil'nyy","strong","adj","a1","adj","Сильный ветер.","A strong wind."],
+["слабый","slabyy","weak","adj","a2","adj","Слабый чай.","Weak tea."],
+["чистый","chistyy","clean","adj","a1","adj","Чистая вода.","Clean water."],
+["грязный","gryaznyy","dirty","adj","a2","adj","Грязные руки.","Dirty hands."],
+["полный","polnyy","full","adj","a2","adj","Полная чашка.","A full cup."],
+["пустой","pustoy","empty","adj","a2","adj","Пустая комната.","An empty room."],
+["правый","pravyy","right (side)","adj","a2","adj","Правая рука.","The right hand."],
+["левый","levyy","left (side)","adj","a2","adj","Левая сторона.","The left side."],
+["добрый","dobryy","kind","adj","a1","adj","Добрый человек.","A kind person."],
+["злой","zloy","angry / evil","adj","a2","adj","Злой волк.","The big bad wolf."],
+["готовый","gotovyy","ready","adj","a2","adj","Готов к уроку.","Ready for the lesson."],
+["счастливый","schastlivyy","happy","adj","a1","adj","Счастливый день.","A happy day."],
+["голодный","golodnyy","hungry","adj","a1","adj","Я голоден.","I am hungry."],
+["сытый","syytyy","full (after eating)","adj","b1","adj","Я сыт.","I'm full."],
+["больной","bol'noy","ill / sick","adj","a1","adj","Он болен.","He is ill."],
+["здоровый","zdorovyy","healthy","adj","a2","adj","Здоровый сон.","Healthy sleep."],
+["готов","gotov","ready (m)","adj","a2","adj","Готов идти.","Ready to go."],
+/* --- adverbs / place --- */
+["быстро","bystro","quickly","adv","a2","adv","Быстро бежать.","Run quickly."],
+["медленно","medlenno","slowly","adv","a2","adv","Медленно говори.","Speak slowly."],
+["здесь","zdes'","here","adv","a1","adv","Я здесь.","I am here."],
+["там","tam","there","adv","a1","adv","Он там.","He is there."],
+["вместе","vmeste","together","adv","a2","adv","Вместе весело.","Together is fun."],
+["очень","ochen'","very","adv","a1","adv","Очень хорошо.","Very good."],
+["слишком","slishkom","too (much)","adv","a2","adv","Слишком дорого.","Too expensive."],
+["сразу","srazu","at once","adv","b1","adv","Сразу понял.","I understood at once."],
+["потихоньку","potikhon'ku","gently / softly","adv","b1","adv","Потихоньку говори.","Speak softly."],
+/* --- city --- */
+["город","gorod","city","n","a1","city","Большой город.","A big city."],
+["улица","ulitsa","street","n","a1","city","Широкая улица.","A wide street."],
+["площадь","ploshchad'","square","n","a2","city","Центральная площадь.","The central square."],
+["магазин","magazin","shop","n","a1","city","Магазин открыт.","The shop is open."],
+["рынок","rynok","market","n","a1","city","Овощной рынок.","A vegetable market."],
+["банк","bank","bank","n","a1","city","Банк работает до пяти.","The bank is open until five."],
+["почта","pochta","post office","n","a1","city","Идти на почту.","Go to the post office."],
+["школа","shkola","school","n","a1","city","Дети в школе.","The children are at school."],
+["университет","universitet","university","n","a1","city","Учусь в университете.","I study at university."],
+["больница","bol'nitsa","hospital","n","a1","city","Работаю в больнице.","I work at a hospital."],
+["аптека","apteka","pharmacy","n","a1","city","Аптека на углу.","The pharmacy is on the corner."],
+["кафе","kafe","cafe","n","a1","city","Сидим в кафе.","We sit in a café."],
+["ресторан","restoran","restaurant","n","a1","city","Ужин в ресторане.","Dinner in a restaurant."],
+["кинотеатр","kinoteatr","cinema","n","a1","city","Пойдём в кинотеатр.","Let's go to the cinema."],
+["музей","muzey","museum","n","a1","city","Эрмитаж — музей.","The Hermitage is a museum."],
+["парк","park","park","n","a1","city","Прогулка в парке.","A walk in the park."],
+["мост","most","bridge","n","a2","city","Мост через реку.","A bridge over the river."],
+["такси","taksi","taxi","n","a1","city","Вызвать такси.","Call a taxi."],
+["библиотека","biblioteka","library","n","a1","city","Тихая библиотека.","A quiet library."],
+["вокзал","vokzal","railway station","n","a2","city","Вокзал большой.","The station is big."],
+/* --- travel --- */
+["поезд","poezd","train","n","a1","travel","Скорый поезд.","An express train."],
+["самолёт","samolyot","plane","n","a1","travel","Полёт на самолёте.","A flight by plane."],
+["автобус","avtobus","bus","n","a1","travel","Автобус номер пять.","Bus number five."],
+["метро","metro","underground / metro","n","a1","travel","Ехать на метро.","Ride the metro."],
+["машина","mashina","car","n","a1","travel","Новая машина.","A new car."],
+["билет","bilet","ticket","n","a1","travel","Билет в Москву.","A ticket to Moscow."],
+["аэропорт","aeroport","airport","n","a1","travel","Лететь в аэропорт.","Fly to the airport."],
+["остановка","ostanovka","stop (bus/tram)","n","a2","travel","Следующая остановка.","The next stop."],
+["багаж","bagazh","luggage","n","a2","travel","Тяжёлый багаж.","Heavy luggage."],
+["паспорт","pasport","passport","n","a1","travel","Паспорт на столе.","The passport is on the table."],
+["дорога","doroga","road / journey","n","a1","travel","Долгая дорога.","A long journey."],
+["карта","karta","map / card","n","a1","travel","Смотреть на карту.","Look at the map."],
+["отель","o'tel'","hotel","n","a2","travel","Ночь в отеле.","A night at a hotel."],
+["путешествие","puteshestvie","journey / travel","n","a2","travel","Большое путешествие.","A big journey."],
+["гостиница","gostinitsa","hotel (old)","n","a2","travel","Советская гостиница.","A Soviet hotel."],
+["пляж","plyazh","beach","n","a1","travel","Песчаный пляж.","A sandy beach."],
+["горы","gory","mountains","n","a1","travel","Высокие горы.","High mountains."],
+["лес","les","forest","n","a1","travel","Густой лес.","A dense forest."],
+["море","more","sea","n","a1","travel","Тёплое море.","A warm sea."],
+["озеро","ozero","lake","n","a2","travel","Глубокое озеро.","A deep lake."],
+/* --- question / misc function words --- */
+["из","iz","from (out of)","prep","a2","func","Из Москвы.","From Moscow."],
+["с","s","with","prep","a1","func","Иди с нами.","Come with us."],
+["для","dlya","for","prep","a2","func","Для тебя.","For you."],
+["после","posle","after","prep","a2","func","После урока.","After the lesson."],
+["до","do","until / to","prep","a1","func","До завтра.","Until tomorrow."],
+["без","bez","without","prep","a2","func","Чай без сахара.","Tea without sugar."],
+["по","po","along / by","prep","a2","func","По улице.","Along the street."],
+["в","v","in / into","prep","a1","func","В комнате.","In the room."],
+["на","na","on / at","prep","a1","func","На столе.","On the table."],
+["к","k","towards","prep","a2","func","К другу.","To a friend's."]
+];
+
+/* map WORDS rows → objects once */
+const LEX = WORDS.map(r=>({ru:r[0],tr:r[1],en:r[2],pos:r[3],lvl:r[4],cat:r[5],ex:r[6],exEn:r[7]}));
+
+/* ------------------------------ JOURNEY --------------------------------- */
+const STATIONS = [
+ {id:"alpha1",kind:"alpha",icon:"А",title:"First letters",desc:"А through Й — meet the vowels.",from:0,to:9},
+ {id:"alpha2",kind:"alpha",icon:"К",title:"Middle letters",desc:"К through С — sounds and shapes.",from:10,to:19},
+ {id:"alpha3",kind:"alpha",icon:"Т",title:"Last letters",desc:"Т through Я, incl. the signs.",from:20,to:32},
+ {id:"num1",kind:"num",icon:"🔢",title:"Numbers 0–20",desc:"Count your first words.",set:"small"},
+ {id:"num2",kind:"num",icon:"💯",title:"Tens & hundreds",desc:"20, 30 … 1000.",set:"big"},
+ {id:"basics",kind:"words",icon:"👋",title:"Hello!",desc:"Greetings & first phrases.",cat:"basics"},
+ {id:"family",kind:"words",icon:"👪",title:"Family",desc:"People at home.",cat:"family"},
+ {id:"colors",kind:"words",icon:"🎨",title:"Colours",desc:"Paint the world.",cat:"colors"},
+ {id:"animals",kind:"words",icon:"🐾",title:"Animals",desc:"Creatures great and small.",cat:"animals"},
+ {id:"food",kind:"words",icon:"🍞",title:"Food & drink",desc:"At the table.",cat:"food"},
+ {id:"home",kind:"words",icon:"🏠",title:"Around the house",desc:"Rooms and things.",cat:"home"},
+ {id:"body",kind:"words",icon:"🖐️",title:"The body",desc:"Head, shoulders, knees & toes.",cat:"body"},
+ {id:"clothes",kind:"words",icon:"🧥",title:"Clothes",desc:"Get dressed.",cat:"clothes"},
+ {id:"time",kind:"words",icon:"⏰",title:"Time & days",desc:"When things happen.",cat:"time"},
+ {id:"verbs",kind:"words",icon:"🏃",title:"Action verbs",desc:"Do, go, see, eat.",cat:"verbs"},
+ {id:"adj",kind:"words",icon:"✨",title:"Describing words",desc:"Big, small, hot, cold.",cat:"adj"},
+ {id:"city",kind:"words",icon:"🏙️",title:"Around the city",desc:"Streets and services.",cat:"city"},
+ {id:"travel",kind:"words",icon:"🚆",title:"Travel",desc:"Trains, planes, tickets.",cat:"travel"},
+ {id:"adv",kind:"words",icon:"💬",title:"Adverbs & questions",desc:"How, when, where.",cat:"adv"},
+ {id:"func",kind:"words",icon:"🧩",title:"Little words",desc:"in, on, with, for.",cat:"func"}
+];
+
+/* -------------------------------- BADGES -------------------------------- */
+const BADGES = [
+ {id:"first",   icon:"🌱",name:"First step", desc:"Finish your first lesson"},
+ {id:"alpha",   icon:"Аа",name:"Alphabet",   desc:"Complete all 3 letter lessons"},
+ {id:"count",   icon:"🔢",name:"Counter",     desc:"Master both number lessons"},
+ {id:"ten",     icon:"🔟",name:"Ten words",   desc:"Learn 10 words"},
+ {id:"fifty",   icon:"5️⃣",name:"Fifty",      desc:"Learn 50 words"},
+ {id:"hundred", icon:"💯",name:"Century",     desc:"Learn 100 words"},
+ {id:"streak7", icon:"🔥",name:"Week of fire",desc:"7-day streak"},
+ {id:"sharp",   icon:"🎯",name:"Sharpshooter",desc:"A perfect 10/10 round"},
+ {id:"daily",   icon:"🏆",name:"On schedule", desc:"Hit your daily goal"},
+ {id:"speller", icon:"✏️",name:"Speller",     desc:"Spell 20 words correctly"}
+];
+
+</script>
+
+
+<script>
+/* ===== p3_core.js ===== */
+/* =========================================================================
+   РУССКИЙ ПУТЬ — core: state, xp/hearts/streak, speech, session engine
+   ========================================================================= */
+
+/* ------------------------------ utilities ------------------------------- */
+const $  = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+function esc(s){ return String(s).replace(/[&<>"']/g, c => (
+  {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+function pickN(a,n){ return shuffle(a).slice(0,n); }
+function todayKey(){ const d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+function yesterdayKey(){ const d=new Date(Date.now()-864e5); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+function clamp(n,a,b){ return Math.max(a,Math.min(b,n)); }
+
+/* -------------------------------- state --------------------------------- */
+const STORE_KEY = "ruPath.v1";
+const DEFAULT_ST = {
+  xp:0, hp:5, streak:0, lastDay:"",
+  daily:{d:"", n:0, bonus:false},
+  known:[], cleared:[], badges:[],
+  spellOk:0, sessions:0, perfect:0, bestScore:0, seenLetters:[]
+};
+let ST = loadState();
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return JSON.parse(JSON.stringify(DEFAULT_ST));
+    const s = JSON.parse(raw);
+    return Object.assign(JSON.parse(JSON.stringify(DEFAULT_ST)), s);
+  }catch(e){ return JSON.parse(JSON.stringify(DEFAULT_ST)); }
+}
+function saveState(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(ST)); }catch(e){} }
+
+/* --------------------------------- xp ----------------------------------- */
+function levelThreshold(l){ /* xp needed to BE level l (cumulative) */
+  let t=0; for(let i=1;i<l;i++) t += 60 + 40*i; return t;
+}
+function levelOf(xp){ let l=1; while(levelThreshold(l+1) <= xp) l++; return l; }
+function xpIntoLevel(xp){ const l=levelOf(xp); return xp - levelThreshold(l); }
+function xpForNext(l){ return 60 + 40*l; }
+function addXp(n){
+  const before = levelOf(ST.xp);
+  ST.xp += n; saveState();
+  const after = levelOf(ST.xp);
+  if(after > before) showLevelUp(after);
+  hud();
+}
+function showLevelUp(l){
+  $("#lvlN").textContent = l;
+  $("#lvlT").textContent = l===2 ? "Ты молодец! Keep going!" : "Уровень "+l+" · Keep going!";
+  const box=$("#lvl"); box.classList.add("show");
+  confetti(26);
+  clearTimeout(showLevelUp._t);
+  showLevelUp._t = setTimeout(()=>box.classList.remove("show"), 2400);
+  box.onclick = ()=>box.classList.remove("show");
+}
+
+/* ------------------------------ daily goal ------------------------------ */
+const DAILY_GOAL = 10, DAILY_BONUS_XP = 15;
+function bumpDaily(){
+  const t = todayKey();
+  if(ST.daily.d !== t){ ST.daily = {d:t, n:0, bonus:false}; }
+  ST.daily.n++;
+  let bonus=false;
+  if(ST.daily.n >= DAILY_GOAL && !ST.daily.bonus){
+    ST.daily.bonus = true; bonus = true;
+    addXp(DAILY_BONUS_XP);
+    toast("🎯 Daily goal! +"+DAILY_BONUS_XP+" XP");
+    awardBadge("daily");
+  }
+  saveState(); hud();
+  return bonus;
+}
+
+/* -------------------------------- streak -------------------------------- */
+function touchStreak(){
+  const t = todayKey();
+  if(ST.lastDay === t) return;
+  ST.streak = (ST.lastDay === yesterdayKey()) ? ST.streak+1 : 1;
+  ST.lastDay = t;
+  if(ST.streak >= 7) awardBadge("streak7");
+  saveState(); hud();
+}
+
+/* ------------------------------- badges --------------------------------- */
+function awardBadge(id){
+  if(ST.badges.includes(id)) return;
+  const b = BADGES.find(x=>x.id===id); if(!b) return;
+  ST.badges.push(id); saveState();
+  toast("🏅 Badge: "+b.name);
+  confetti(16);
+}
+function checkWordBadges(){
+  const n = ST.known.length;
+  if(n>=10)  awardBadge("ten");
+  if(n>=50)  awardBadge("fifty");
+  if(n>=100) awardBadge("hundred");
+}
+
+/* ------------------------------- HUD ------------------------------------ */
+function hud(){
+  const l = levelOf(ST.xp), into = xpIntoLevel(ST.xp), need = xpForNext(l);
+  $("#hudXp").textContent = ST.xp;
+  $("#hudLvl").textContent = l;
+  $("#hudXpBar").style.width = Math.round(into/need*100)+"%";
+  $("#hudHp").textContent = ST.hp;
+  $("#hudStreak").textContent = ST.streak;
+  const t = todayKey();
+  if(ST.daily.d !== t){ ST.daily = {d:t, n:0, bonus:false}; saveState(); }
+  $("#dailyNum").textContent = Math.min(ST.daily.n, DAILY_GOAL)+"/"+DAILY_GOAL;
+  $("#dailyBar").style.width = Math.min(100, Math.round(ST.daily.n/DAILY_GOAL*100))+"%";
+  $("#dailyLabel").textContent = ST.daily.bonus ? "Goal complete!" : "Daily goal";
+}
+
+/* ------------------------------ feedback -------------------------------- */
+let toastT=null;
+function toast(msg){
+  const el=$("#toast"); el.textContent=msg; el.classList.add("show");
+  clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove("show"), 2100);
+}
+function confetti(n){
+  const wrap=$("#confetti"); const cols=["#C8102E","#E8B830","#1B4F9C","#2E7D4F","#FFFDF7"];
+  for(let i=0;i<n;i++){
+    const s=document.createElement("i");
+    s.style.left = Math.random()*100+"vw";
+    s.style.background = cols[i%cols.length];
+    s.style.animationDuration = (1.1+Math.random()*1.3)+"s";
+    s.style.animationDelay = (Math.random()*.35)+"s";
+    wrap.appendChild(s);
+    setTimeout(()=>s.remove(), 2800);
+  }
+}
+
+/* ------------------------------- speech --------------------------------- */
+let RU_VOICE=null;
+function primeVoices(){
+  if(!("speechSynthesis" in window)) return;
+  const vs = speechSynthesis.getVoices();
+  RU_VOICE = vs.find(v=>/^ru/i.test(v.lang)) || null;
+}
+if("speechSynthesis" in window){
+  primeVoices();
+  speechSynthesis.onvoiceschanged = primeVoices;
+}
+function speak(text, rate){
+  if(!("speechSynthesis" in window)) return false;
+  try{
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "ru-RU"; u.rate = rate || 0.82;
+    if(RU_VOICE) u.voice = RU_VOICE;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+    return true;
+  }catch(e){ return false; }
+}
+function speakBtn(text, label){
+  return '<button class="speak" data-say="'+esc(text)+'" title="Hear it" aria-label="Hear it">'+(label||"🔊")+'</button>';
+}
+
+/* =========================================================================
+   SESSION ENGINE — one quiz run per station
+   ========================================================================= */
+let SESSION = null;
+
+function stationById(id){ return STATIONS.find(s=>s.id===id); }
+function stationIndex(id){ return STATIONS.findIndex(s=>s.id===id); }
+function stationUnlocked(i){
+  if(i<=0) return true;
+  return ST.cleared.includes(STATIONS[i-1].id);
+}
+function stationProgress(st){
+  if(st.kind==="alpha")  return Math.round((ALPHABET.slice(st.from,st.to+1).filter(l=>ST.seenLetters.includes(l[0])).length)/(st.to-st.from+1)*100);
+  if(ST.cleared.includes(st.id)) return 100;
+  return 0;
+}
+
+/* --------------------------- question builders --------------------------- */
+function alphaQs(st){
+  const letters = ALPHABET.slice(st.from, st.to+1);
+  const qs=[];
+  const types = shuffle(["sound","glyph","name","sound","glyph","tr","name","sound","glyph","sound"]);
+  for(let i=0;i<10;i++){
+    const L = letters[i % letters.length];
+    const t = types[i];
+    const others = pickN(letters.filter(x=>x[0]!==L[0]), 3);
+    if(t==="sound"){
+      qs.push({ kind:"mc",
+        prompt:L[0]+L[1], promptClass:"big",
+        q:"Which sound does this letter make?",
+        choices: shuffle([L[3]].concat(others.map(o=>o[3]))),
+        answer: L[3], say:L[1], letter:L[0],
+        tip: L[0]+" · "+L[1]+" — named «"+L[2]+"»" });
+    }else if(t==="glyph"){
+      qs.push({ kind:"mc",
+        prompt:L[3], promptClass:"big sm",
+        q:"Which letter makes this sound?",
+        choices: shuffle([L[0]+L[1]].concat(others.map(o=>o[0]+o[1]))),
+        answer: L[0]+L[1], say:L[1], letter:L[0],
+        tip:"«"+L[2]+"»" });
+    }else if(t==="name"){
+      qs.push({ kind:"mc",
+        prompt:"«"+L[2]+"»", promptClass:"big sm",
+        q:"Which letter is called that?",
+        choices: shuffle([L[0]+L[1]].concat(others.map(o=>o[0]+o[1]))),
+        answer: L[0]+L[1], say:L[1], letter:L[0],
+        tip: L[3] });
+    }else if(t==="tr" && L[4]!=="-"){
+      const others2 = others.filter(o=>o[4]!=="-");
+      if(others2.length<3){
+        qs.push({ kind:"mc",
+          prompt:"«"+L[2]+"»", promptClass:"big sm",
+          q:"Which letter is called that?",
+          choices: shuffle([L[0]+L[1]].concat(others.map(o=>o[0]+o[1]))),
+          answer: L[0]+L[1], say:L[1], letter:L[0],
+          tip: L[3] });
+      }else{
+        qs.push({ kind:"mc",
+          prompt:"Which letter transliterates as «"+L[4]+"»?", promptClass:"big sm",
+          q:"Pick the letter.",
+          choices: shuffle([L[0]+L[1]].concat(others2.slice(0,3).map(o=>o[0]+o[1]))),
+          answer: L[0]+L[1], say:L[1], letter:L[0],
+          tip: L[3] });
+      }
+    }else{
+      qs.push({ kind:"mc",
+        prompt:"«"+L[2]+"»", promptClass:"big sm",
+        q:"Which letter is called that?",
+        choices: shuffle([L[0]+L[1]].concat(others.map(o=>o[0]+o[1]))),
+        answer: L[0]+L[1], say:L[1], letter:L[0],
+        tip: L[3] });
+    }
+    if(!ST.seenLetters.includes(L[0])) ST.seenLetters.push(L[0]);
+  }
+  saveState();
+  return qs;
+}
+
+function numQs(st){
+  const small = st.set==="small";
+  const pool = small ? NUM_WORDS.filter(n=>n[0]<=20) : NUM_WORDS.filter(n=>n[0]>20);
+  const qs=[];
+  const types = shuffle(["d2w","w2d","listen","d2w","w2d","d2w","listen","w2d","d2w","w2d"]);
+  for(let i=0;i<10;i++){
+    const N = pool[Math.floor(Math.random()*pool.length)];
+    const t = types[i];
+    const others = pickN(pool.filter(x=>x[0]!==N[0]),3);
+    if(t==="d2w"){
+      qs.push({ kind:"mc", prompt:String(N[0]), promptClass:"big",
+        q:"How do you write this number in Russian?",
+        choices: shuffle([N[1]].concat(others.map(o=>o[1]))),
+        answer:N[1], say:N[1], tip:N[1]+" · "+N[2]+" — "+N[3] });
+    }else if(t==="w2d"){
+      qs.push({ kind:"mc", prompt:N[1], promptClass:"big",
+        q:"Which number is this?", sub:N[2],
+        choices: shuffle([String(N[0])].concat(others.map(o=>String(o[0])))),
+        answer:String(N[0]), say:N[1], tip:N[1]+" · "+N[2]+" — "+N[3] });
+    }else{
+      const opts = pickN(pool.filter(x=>x[0]!==N[0]),3);
+      qs.push({ kind:"listen", prompt:"🔊", promptClass:"big",
+        q:"Listen — which number is it?", say:N[1],
+        choices: shuffle([String(N[0])].concat(opts.map(o=>String(o[0])))),
+        answer:String(N[0]), tip:N[1]+" · "+N[2]+" — "+N[3] });
+    }
+  }
+  return qs;
+}
+
+function wordQs(cat){
+  const pool = cat ? LEX.filter(w=>w.cat===cat) : LEX.filter(w=>w.lvl==="a1");
+  const use = pool.length>=8 ? pool : LEX;
+  const qs=[];
+  const types = shuffle(cat
+    ? ["ru2en","en2ru","spell","ru2en","listen","en2ru","ru2en","spell","ru2en","en2ru"]
+    : ["ru2en","en2ru","ru2en","listen","en2ru","ru2en","en2ru","ru2en","en2ru","ru2en"]);
+  for(let i=0;i<10;i++){
+    const w = use[Math.floor(Math.random()*use.length)];
+    const t = types[i];
+    const others = pickN(use.filter(x=>x.ru!==w.ru),3);
+    if(t==="ru2en"){
+      qs.push({ kind:"mc", prompt:w.ru, promptClass:"big",
+        q:"What does this mean?", sub:w.tr, say:w.ru, word:w.ru,
+        choices: shuffle([w.en].concat(others.map(o=>o.en))),
+        answer:w.en, tip:w.ru+" · "+w.tr+" — "+w.en });
+    }else if(t==="en2ru"){
+      qs.push({ kind:"mc", prompt:w.en, promptClass:"big",
+        q:"Say it in Russian.",
+        choices: shuffle([w.ru].concat(others.map(o=>o.ru))),
+        answer:w.ru, say:w.ru, word:w.ru, tip:w.ru+" · "+w.tr+" — "+w.en });
+    }else if(t==="listen"){
+      qs.push({ kind:"listen", prompt:"🔊", promptClass:"big",
+        q:"What did you hear?", say:w.ru, word:w.ru,
+        choices: shuffle([w.en].concat(others.map(o=>o.en))),
+        answer:w.en, tip:w.ru+" · "+w.tr+" — "+w.en });
+    }else{
+      /* spelling: only single-word entries (pad has no space/hyphen keys) */
+      const spellable = use.filter(x=>/^[а-яё]+$/i.test(x.ru));
+      const sw = spellable.length ? spellable[Math.floor(Math.random()*spellable.length)] : w;
+      if(!/^[а-яё]+$/i.test(sw.ru)){
+        qs.push({ kind:"ru2en", prompt:sw.ru, promptClass:"big",
+          q:"What does this mean?", sub:sw.tr, say:sw.ru, word:sw.ru,
+          choices: shuffle([sw.en].concat(others.map(o=>o.en))),
+          answer:sw.en, tip:sw.ru+" · "+sw.tr+" — "+sw.en });
+        continue;
+      }
+      qs.push({ kind:"spell", prompt:sw.en, promptClass:"big",
+        q:"Spell it in Russian", sub:"["+sw.tr+"]", word:sw.ru, answer:sw.ru, say:sw.ru,
+        tip:sw.ru+" · "+sw.tr+" — "+sw.en, letters:sw.ru.length });
+    }
+  }
+  return qs;
+}
+
+/* --------------------------- session lifecycle --------------------------- */
+function startStation(id){
+  const st = stationById(id); if(!st) return;
+  touchStreak();
+  ST.hp = 5; saveState(); hud();
+  let qs=[];
+  if(st.kind==="alpha")      qs = alphaQs(st);
+  else if(st.kind==="num")   qs = numQs(st);
+  else                       qs = wordQs(st.cat);
+  if(!qs.length){ toast("Nothing to review here yet"); return; }
+  SESSION = {station:st, qs, i:0, right:0, wrong:0, spellOk:0, hearts:5, xp:0, answered:false, mode:"quiz"};
+  renderQuestion();
+}
+
+function currentQ(){ return SESSION.qs[SESSION.i]; }
+
+function renderQuestion(){
+  const s = SESSION, q = currentQ();
+  s.answered = false;
+  let dots = "";
+  for(let i=0;i<s.qs.length;i++)
+    dots += '<i class="'+(i<s.i ? (s.missIdx&&s.missIdx.includes(i)?"miss":"on") : "")+'"></i>';
+
+  let body = "";
+  if(q.kind==="spell"){
+    body =
+      '<div class="q-progress">'+dots+'</div>'+
+      '<div class="q-prompt"><div class="hint">'+esc(q.q)+'</div>'+
+        '<div class="big">'+esc(q.prompt)+'</div>'+
+        '<div class="tr">'+esc(q.sub||"")+'</div>'+ speakBtn(q.say||q.prompt) +
+      '</div>'+
+      '<div class="spell-row" id="spellRow">'+spellSlots(q.answer.length)+'</div>'+
+      '<div class="cyr-pad" id="cyrPad">'+cyrKeys()+'</div>';
+  }else{
+    body =
+      '<div class="q-progress">'+dots+'</div>'+
+      '<div class="q-prompt"><div class="hint">'+esc(q.q)+'</div>'+
+        '<div class="'+(q.promptClass||"big")+'">'+esc(q.prompt)+'</div>'+
+        (q.sub?'<div class="tr">'+esc(q.sub)+'</div>':"")+
+        (q.kind==="listen" ? "" : speakBtn(q.say||q.prompt))+
+      '</div>'+
+      '<div class="choices" id="choices">'+
+        q.choices.map((c,i)=>'<button class="choice" data-i="'+i+'">'+esc(c)+'</button>').join("")+
+      '</div>';
+  }
+  $("#main").innerHTML = '<div class="view" id="qView">'+body+'<div id="fbSlot"></div></div>';
+
+  if(q.kind==="listen") setTimeout(()=>speak(q.say), 260);
+  if(q.kind==="spell") wireSpellPad();
+
+  $$("#choices .choice").forEach(b=>b.onclick = ()=>answerMc(+b.dataset.i, b));
+}
+
+function spellSlots(n){
+  let h=""; for(let i=0;i<n;i++) h+='<span class="slot" data-k="'+i+'"></span>';
+  return h + '<span class="slot" data-k="del" style="border:none;font-size:22px">⌫</span>';
+}
+const CYR_KEYS = ["й","ц","у","к","е","н","г","ш","щ","з","х","ъ","ф","ы","в","а","п","р","о","л","д","ж","э","я","ч","с","м","и","т","ь","б","ю","ё"];
+function cyrKeys(){
+  return CYR_KEYS.map(k=>'<button class="key" data-c="'+k+'">'+k+'</button>').join("")+
+    '<button class="key wide" data-c="del">⌫ del</button>'+
+    '<button class="key wide" data-c="ok" style="background:var(--green);color:#fff">✓ check</button>';
+}
+let spellBuf = "";
+function wireSpellPad(){
+  spellBuf = "";
+  $$("#cyrPad .key").forEach(b=>b.onclick = ()=>{
+    const c = b.dataset.c;
+    if(c==="del") spellBuf = spellBuf.slice(0,-1);
+    else if(c==="ok"){ answerSpell(); return; }
+    else if(spellBuf.length < currentQ().answer.length) spellBuf += c;
+    paintSpell();
+  });
+}
+function paintSpell(){
+  const q = currentQ();
+  $$("#spellRow .slot[data-k]").forEach((el,i)=>{
+    if(el.dataset.k==="del") return;
+    el.textContent = spellBuf[i] || "";
+    el.classList.toggle("filled", !!spellBuf[i]);
+  });
+  if(spellBuf.length === q.answer.length) setTimeout(answerSpell, 180);
+}
+
+/* ------------------------------ answering ------------------------------- */
+function answerMc(idx, btn){
+  if(!SESSION || SESSION.answered) return;
+  const q = currentQ();
+  const ok = q.choices[idx] === q.answer;
+  finishAnswer(ok, btn, q);
+}
+function answerSpell(){
+  if(!SESSION || SESSION.answered) return;
+  const q = currentQ();
+  const ok = spellBuf === q.answer;
+  const slots = $$("#spellRow .slot[data-k]");
+  slots.forEach((el,i)=>{
+    if(el.dataset.k==="del") return;
+    const ch = spellBuf[i]||"";
+    el.classList.add(ch===q.answer[i] ? "ok" : "no");
+  });
+  finishAnswer(ok, null, q, true);
+}
+function finishAnswer(ok, btn, q, isSpell){
+  const s = SESSION;
+  s.answered = true;
+  if(btn) btn.classList.add(ok ? "right" : "wrong");
+  if(!ok && q.kind==="spell"){
+    /* reveal correct spelling */
+  }
+  if(ok){
+    s.right++;
+    if(isSpell){ s.spellOk++; ST.spellOk++; if(ST.spellOk>=20) awardBadge("speller"); }
+    if(q.word && !ST.known.includes(q.word)){ ST.known.push(q.word); checkWordBadges(); }
+    bumpDaily();
+    const gain = isSpell ? 12 : 10;
+    s.xp += gain;
+    addXp(gain);
+    if(q.letter && !ST.seenLetters.includes(q.letter)) ST.seenLetters.push(q.letter);
+    saveState();
+    fb(true, q, "+"+gain+" XP");
+  }else{
+    s.wrong++;
+    s.hearts--;
+    s.missIdx = (s.missIdx||[]).concat([s.i]);
+    ST.hp = Math.max(0, s.hearts); hud(); saveState();
+    fb(false, q, s.hearts>0 ? "−1 ❤️" : "Out of hearts!");
+  }
+  renderDots();
+}
+function renderDots(){
+  const s=SESSION;
+  $$(".q-progress i").forEach((el,i)=>{
+    el.className = i<s.i ? (s.missIdx&&s.missIdx.includes(i)?"miss":"on") : "";
+  });
+}
+function fb(ok, q, xpLine){
+  const s = SESSION;
+  const html =
+    '<div class="feedback '+(ok?"ok":"no")+'">'+
+      (ok ? "✓ Правильно! Well done" : "✗ Not quite")+
+      '<span class="corr">'+esc(q.answer)+'</span>'+
+      '<span class="say">'+esc(q.tip||"")+'</span>'+
+      '<span class="say">'+esc(xpLine)+'</span>'+
+    '</div>'+
+    '<div class="row"><button class="btn block '+(ok?"green":"")+'" id="nextBtn">'+
+      (s.hearts<=0 ? "See results" : (s.i+1>=s.qs.length ? "Finish" : "Continue →"))+
+    '</button></div>';
+  $("#fbSlot").innerHTML = html;
+  if(ok) confetti(6);
+  $("#nextBtn").onclick = nextQuestion;
+}
+function nextQuestion(){
+  const s = SESSION;
+  if(s.hearts<=0){ endSession(); return; }
+  s.i++;
+  if(s.i >= s.qs.length){ endSession(); return; }
+  renderQuestion();
+}
+
+function endSession(){
+  const s = SESSION;
+  const total = s.qs.length;
+  const score = s.right;
+  const pct = Math.round(score/total*100);
+  const stars = pct>=90?3 : pct>=70?2 : pct>=50?1 : 0;
+  const cleared = pct>=70;
+  ST.sessions++;
+  if(s.right===total && total>=10) { ST.perfect++; awardBadge("sharp"); }
+  ST.bestScore = Math.max(ST.bestScore, pct);
+  if(cleared && !ST.cleared.includes(s.station.id)){
+    ST.cleared.push(s.station.id);
+    awardBadge("first");
+    if(s.station.kind==="alpha" && ["alpha1","alpha2","alpha3"].every(id=>ST.cleared.includes(id))) awardBadge("alpha");
+    if(s.station.kind==="num"  && ["num1","num2"].every(id=>ST.cleared.includes(id))) awardBadge("count");
+  }
+  ST.hp = 5; saveState(); hud();
+
+  const nextSt = STATIONS[stationIndex(s.station.id)+1];
+  const canNext = nextSt && stationUnlocked(stationIndex(nextSt.id));
+  const starsHtml = "★".repeat(stars)+'<span style="opacity:.25">'+"★".repeat(3-stars)+"</span>";
+
+  $("#main").innerHTML =
+    '<div class="view"><div class="card center">'+
+      '<div style="font-size:44px">'+(cleared?"🎉":"💪")+'</div>'+
+      '<h2>'+(cleared?"Station cleared!":"Keep practising")+'</h2>'+
+      '<p class="sub">'+esc(s.station.title)+'</p>'+
+      '<div style="font-size:30px;color:var(--gold-dk);letter-spacing:4px">'+starsHtml+'</div>'+
+      '<div class="stat-grid mt">'+
+        '<div class="stat"><div class="v">'+score+"/"+total+'</div><div class="k">correct</div></div>'+
+        '<div class="stat"><div class="v">+'+s.xp+'</div><div class="k">xp earned</div></div>'+
+      '</div>'+
+      '<div class="row mt">'+
+        '<button class="btn ghost" id="againBtn">↺ Retry</button>'+
+        (canNext
+          ? '<button class="btn" id="nextStBtn">Next: '+esc(nextSt.title)+' →</button>'
+          : '<button class="btn gold" id="mapBtn">Back to map</button>')+
+      '</div>'+
+      (cleared?"":'<p class="muted mt">Score 7/10 or better to clear this station.</p>')+
+    '</div></div>';
+
+  $("#againBtn").onclick = ()=>startStation(s.station.id);
+  if(canNext) $("#nextStBtn").onclick = ()=>startStation(nextSt.id);
+  else $("#mapBtn").onclick = ()=>go("map");
+  SESSION = null;
+}
+
+</script>
+
+
+<script>
+/* ===== p4_views.js ===== */
+/* =========================================================================
+   РУССКИЙ ПУТЬ — views: map · alphabet · numbers · words · me + mini-games
+   ========================================================================= */
+
+let VIEW = "map";
+function go(name){
+  VIEW = name;
+  $$("#nav button").forEach(b=>b.classList.toggle("on", b.dataset.go===name));
+  try{ window.scrollTo(0,0); }catch(e){}
+  if(name==="map")      renderMap();
+  else if(name==="alphabet") renderAlphabet();
+  else if(name==="numbers")  renderNumbers();
+  else if(name==="words")    renderWords();
+  else if(name==="me")       renderMe();
+}
+
+/* ================================ MAP =================================== */
+function renderMap(){
+  const doneN = ST.cleared.length;
+  const html =
+    '<div class="view">'+
+    '<div class="card" style="background:linear-gradient(150deg,var(--red-soft),var(--gold-soft))">'+
+      '<h2>🗺️ The Journey</h2>'+
+      '<p class="sub">From your first «А» to intermediate sentences. Clear a station (7/10) to unlock the next.</p>'+
+      '<div class="bar-row"><span class="lbl">Cleared</span><span class="t"><i style="width:'+
+        Math.round(doneN/STATIONS.length*100)+'%"></i></span><span class="n">'+doneN+"/"+STATIONS.length+'</span></div>'+
+    '</div>'+
+    '<div class="map">'+ STATIONS.map((st,i)=>{
+        const unlocked = stationUnlocked(i);
+        const done = ST.cleared.includes(st.id);
+        const now = unlocked && !done && (i===0 || ST.cleared.includes(STATIONS[i-1].id));
+        const prog = stationProgress(st);
+        const cls = done?"done":(now?"now":(unlocked?"":"lock"));
+        const dot = done ? "✓" : (unlocked ? st.icon : "🔒");
+        return '<div class="station '+cls+'" data-st="'+st.id+'">'+
+          '<div class="rail"></div>'+
+          '<div class="dot">'+dot+'</div>'+
+          '<div class="info">'+
+            '<div class="row between"><h3>'+esc(st.title)+'</h3>'+
+              (done?'<span class="tag a1">done</span>':(now?'<span class="tag a2">now</span>':''))+
+            '</div>'+
+            '<p>'+esc(st.desc)+'</p>'+
+            '<div class="meta">'+
+              (prog>0&&prog<100?'<span class="pill">'+prog+'%</span>':'')+
+              '<span>'+(st.kind==="alpha"? (st.to-st.from+1)+" letters" :
+                        st.kind==="num" ? "numbers" :
+                        LEX.filter(w=>w.cat===st.cat).length+" words")+'</span>'+
+              (unlocked?'<button class="btn sm '+(done?"ghost":"")+'" data-start="'+st.id+'">'+
+                 (done?"Practice":"Start")+'</button>':'<span>locked</span>')+
+            '</div>'+
+          '</div>'+
+        '</div>';
+      }).join("")+
+    '</div></div>';
+
+  $("#main").innerHTML = html;
+  $$("#main [data-start]").forEach(b=>b.onclick = e=>{ e.stopPropagation(); startStation(b.dataset.start); });
+  $$("#main .station").forEach(el=>el.onclick = ()=>{
+    const id = el.dataset.st;
+    const i = stationIndex(id);
+    if(!stationUnlocked(i)){ toast("🔒 Clear the previous station first"); return; }
+    startStation(id);
+  });
+}
+
+/* ============================== ALPHABET ================================ */
+let alphaIdx = 0;
+function renderAlphabet(){
+  const L = ALPHABET[alphaIdx];
+  const seen = ST.seenLetters.includes(L[0]);
+  $("#main").innerHTML =
+    '<div class="view">'+
+    '<div class="card alpha-detail">'+
+      '<div class="big"><span class="up">'+L[0]+'</span> <span class="lo">'+L[1]+'</span></div>'+
+      '<div class="say">«'+esc(L[2])+'»</div>'+
+      '<div class="tr">'+esc(L[3])+'  ·  translit: '+esc(L[4])+'</div>'+
+      speakBtn(L[1])+
+      '<div class="ex"><b>'+esc(L[5])+'</b> <span>'+esc(L[6])+'</span></div>'+
+      '<div class="alpha-nav">'+
+        '<button class="btn ghost sm" id="aPrev">←</button>'+
+        '<span class="pill" style="align-self:center">'+(alphaIdx+1)+" / 33"+(seen?" ✓":"")+'</span>'+
+        '<button class="btn ghost sm" id="aNext">→</button>'+
+      '</div>'+
+    '</div>'+
+    '<div class="card"><h2>33 letters</h2>'+
+      '<p class="sub">Red = vowel · blue outline = the silent signs Ъ / Ь</p>'+
+      '<div class="alpha-grid">'+ ALPHABET.map((x,i)=>
+        '<button class="acell'+(i===alphaIdx?" now":"")+(ST.seenLetters.includes(x[0])?" seen":"")+
+          (x[7]==="v"?" vowel":(x[7]==="s"?" sign":""))+'" data-i="'+i+'">'+
+          '<span class="idx">'+(i+1)+'</span>'+
+          '<span class="up">'+x[0]+'</span><span class="lo">'+x[1]+'</span></button>').join("")+
+      '</div></div>'+
+    '<div class="card"><h2>Letter drills</h2>'+
+      '<p class="sub">Three stations cover all 33 letters.</p>'+
+      '<div class="row wrap">'+
+        ['alpha1','alpha2','alpha3'].map((id,i)=>{
+          const st = stationById(id), done = ST.cleared.includes(id);
+          return '<button class="btn sm '+(done?"green":"blue")+'" data-start="'+id+'">Part '+(i+1)+
+            " · "+(done?"✓":"Drill")+'</button>';
+        }).join("")+
+      '</div></div>'+
+    '</div>';
+
+  $$("#main .acell").forEach(b=>b.onclick = ()=>{
+    alphaIdx = +b.dataset.i;
+    const x = ALPHABET[alphaIdx];
+    if(!ST.seenLetters.includes(x[0])){ ST.seenLetters.push(x[0]); saveState(); }
+    renderAlphabet();
+  });
+  $("#aPrev").onclick = ()=>{ alphaIdx = (alphaIdx+32)%33; renderAlphabet(); };
+  $("#aNext").onclick = ()=>{ alphaIdx = (alphaIdx+1)%33; renderAlphabet(); };
+}
+
+/* =============================== NUMBERS =============================== */
+let numCur = 5;
+function renderNumbers(){
+  const w = NUM_WORDS.find(n=>n[0]===numCur) || [numCur, numToRu(numCur), "", ""];
+  const chipVals = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,25,30,40,50,60,70,80,90,100,200,300,400,500,1000];
+  $("#main").innerHTML =
+    '<div class="view">'+
+    '<div class="card center">'+
+      '<div class="num-hero">'+numCur+'</div>'+
+      '<div class="big-word" style="margin-top:6px">'+esc(w[1])+'</div>'+
+      '<div class="num-say">'+esc(w[2]||numToRu(numCur))+'</div>'+
+      '<div class="num-en">'+esc(w[3]||"")+'</div>'+
+      speakBtn(w[1])+
+      '<div class="num-line" style="margin-top:12px">'+
+        '<button class="btn sm ghost" id="nMinus">−1</button>'+
+        '<button class="btn sm gold" id="nRand">🎲 random</button>'+
+        '<button class="btn sm ghost" id="nPlus">+1</button>'+
+      '</div>'+
+    '</div>'+
+    '<div class="card"><h2>Tap to learn</h2>'+
+      '<div class="num-line">'+ chipVals.map(v=>
+        '<button class="nchip'+(v===numCur?" hot":"")+'" data-v="'+v+'">'+v+'</button>').join("")+
+      '</div></div>'+
+    '<div class="card"><h2>Number drills</h2>'+
+      '<p class="sub">0–20 first, then tens, hundreds and thousands.</p>'+
+      '<div class="row wrap">'+
+        ['num1','num2'].map(id=>{
+          const done = ST.cleared.includes(id);
+          return '<button class="btn sm '+(done?"green":"blue")+'" data-start="'+id+'">'+
+            (done?"✓ ":"Drill ")+(id==="num1"?"0–20":"20–1000")+'</button>';
+        }).join("")+
+      '</div></div>'+
+    '</div>';
+
+  $$("#main .nchip").forEach(b=>b.onclick = ()=>{ numCur = +b.dataset.v; renderNumbers(); });
+  $("#nMinus").onclick = ()=>{ numCur = Math.max(0, numCur-1); renderNumbers(); };
+  $("#nPlus").onclick  = ()=>{ numCur = Math.min(1000, numCur+1); renderNumbers(); };
+  $("#nRand").onclick  = ()=>{
+    const vals=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,30,40,50,60,70,80,90,100,200,300,400,500,1000];
+    numCur = vals[Math.floor(Math.random()*vals.length)];
+    renderNumbers();
+    speak(numToRu(numCur));
+  };
+}
+
+/* ================================ WORDS ================================ */
+function renderWords(){
+  const wordStations = STATIONS.filter(s=>s.kind==="words");
+  $("#main").innerHTML =
+    '<div class="view">'+
+    '<div class="card" style="background:linear-gradient(150deg,var(--blue-soft),var(--green-soft))">'+
+      '<h2>📚 Word world</h2>'+
+      '<p class="sub">'+LEX.length+' words · you know '+ST.known.length+'. Pick a theme and play.</p>'+
+      '<div class="row wrap">'+
+        '<button class="btn gold" id="flashBtn">🃏 Flashcards</button>'+
+        '<button class="btn blue" id="matchBtn">🧩 Match game</button>'+
+      '</div>'+
+    '</div>'+
+    wordStations.map(st=>{
+      const done = ST.cleared.includes(st.id);
+      const total = LEX.filter(w=>w.cat===st.cat).length;
+      const known = LEX.filter(w=>w.cat===st.cat && ST.known.includes(w.ru)).length;
+      const unlocked = stationUnlocked(stationIndex(st.id));
+      const pct = total? Math.round(known/total*100):0;
+      return '<div class="card" '+(unlocked?'data-start="'+st.id+'"':"")+' style="'+(unlocked?"cursor:pointer":"opacity:.6")+'">'+
+        '<div class="row between"><h2>'+st.icon+' '+esc(st.title)+'</h2>'+
+          (done?'<span class="tag a1">done</span>':'')+'</div>'+
+        '<p class="sub">'+esc(st.desc)+'</p>'+
+        '<div class="bar-row"><span class="lbl">Known</span><span class="t"><i style="width:'+pct+'%"></i></span>'+
+          '<span class="n">'+known+"/"+total+'</span></div>'+
+        (unlocked
+          ? '<button class="btn sm '+(done?"ghost":"")+'" data-start="'+st.id+'">'+(done?"Practice":"Start")+'</button>'
+          : '<span class="muted">🔒 locked</span>')+
+      '</div>';
+    }).join("")+
+    '</div>';
+
+  $$("#main [data-start]").forEach(el=>el.onclick = e=>{ e.stopPropagation(); startStation(el.dataset.start); });
+  $("#flashBtn").onclick = openFlash;
+  $("#matchBtn").onclick = ()=>startMatch(null);
+}
+
+/* ------------------------------ match game ------------------------------ */
+let MATCH = null;
+function startMatch(cat){
+  const pool = (cat && LEX.filter(w=>w.cat===cat).length>=6) ? LEX.filter(w=>w.cat===cat) : LEX;
+  const ws = pickN(pool, 6);
+  const tiles = shuffle(ws.flatMap(w=>[
+    {t:w.ru, k:"ru", w:w.ru}, {t:w.en, k:"en", w:w.ru}
+  ]));
+  MATCH = {tiles, ws, pick:null, done:0, misses:0, xp:0, cat};
+  renderMatch();
+}
+function renderMatch(){
+  const m = MATCH;
+  $("#main").innerHTML =
+    '<div class="view">'+
+    '<div class="card"><div class="row between">'+
+      '<h2>🧩 Match</h2><span class="pill">'+m.done+'/6 pairs</span></div>'+
+      '<p class="sub">Tap a Russian word, then its English meaning.</p>'+
+      '<div class="match-grid" id="mGrid">'+ m.tiles.map((t,i)=>
+        '<button class="mtile '+(t.k==="ru"?"ru":"")+(t.done?" done":"")+(m.pick===i?" pick":"")+'" data-i="'+i+'">'+
+        esc(t.t)+'</button>').join("")+
+      '</div></div>'+
+    '<div class="row"><button class="btn ghost" id="mBack">← Words</button>'+
+      '<button class="btn blue" id="mAgain">↺ New round</button></div>'+
+    '</div>';
+  $$("#mGrid .mtile").forEach(b=>b.onclick = ()=>matchTap(+b.dataset.i));
+  $("#mBack").onclick = ()=>go("words");
+  $("#mAgain").onclick = ()=>startMatch(MATCH.cat);
+}
+function matchTap(i){
+  const m = MATCH, t = m.tiles[i];
+  if(t.done) return;
+  if(m.pick===null){ m.pick=i; renderMatch(); return; }
+  if(m.pick===i){ m.pick=null; renderMatch(); return; }
+  const a = m.tiles[m.pick];
+  if(a.w===t.w && a.k!==t.k){
+    a.done = t.done = true; m.pick=null; m.done++;
+    m.xp += 6; addXp(6);
+    if(!ST.known.includes(a.w)){ ST.known.push(a.w); checkWordBadges(); }
+    bumpDaily();
+    saveState();
+    if(m.done>=6){
+      confetti(30);
+      toast("🧩 All pairs! +"+m.xp+" XP");
+    }
+    renderMatch();
+  }else{
+    m.misses++;
+    const prev = m.pick;
+    m.pick = null;
+    renderMatch();
+    const els = $$("#mGrid .mtile");
+    [prev, i].forEach(k=>{ if(els[k]) els[k].classList.add("bad"); });
+    setTimeout(()=>{ $$("#mGrid .mtile").forEach(b=>b.classList.remove("bad")); }, 340);
+  }
+}
+
+/* ------------------------------ flashcards ------------------------------ */
+let FLASH = null;
+function openFlash(){
+  const pool = LEX.filter(w=>ST.known.includes(w.ru));
+  const src = pool.length>=6 ? pool : LEX;
+  FLASH = {cards: pickN(src, 10), i:0, got:0, flip:false};
+  renderFlash();
+}
+function renderFlash(){
+  const f = FLASH;
+  if(f.i >= f.cards.length){
+    const pct = Math.round(f.got/f.cards.length*100);
+    $("#main").innerHTML =
+      '<div class="view"><div class="card center">'+
+        '<div style="font-size:44px">'+(pct>=80?"🌟":"👍")+'</div>'+
+        '<h2>Deck done!</h2><p class="sub">'+f.got+"/"+f.cards.length+" remembered</p>"+
+        '<div class="row" style="justify-content:center">'+
+          '<button class="btn ghost" id="fBack">← Words</button>'+
+          '<button class="btn" id="fAgain">↺ Shuffle again</button>'+
+        '</div></div></div>';
+    $("#fBack").onclick = ()=>go("words");
+    $("#fAgain").onclick = openFlash;
+    return;
+  }
+  const c = f.cards[f.i];
+  $("#main").innerHTML =
+    '<div class="view">'+
+    '<div class="fc-dots">'+ f.cards.map((_,i)=>'<i class="'+(i<f.i?"on":"")+'"></i>').join("")+'</div>'+
+    '<div class="flip'+(f.flip?" flip-on":"")+'" id="flipCard">'+
+      '<div class="flip-in">'+
+        '<div class="face"><div class="word">'+esc(c.ru)+'</div>'+
+          '<div class="tr">'+esc(c.tr)+'</div>'+ speakBtn(c.ru)+
+          '<div class="tap">tap to flip</div></div>'+
+        '<div class="face back"><div class="en">'+esc(c.en)+'</div>'+
+          '<div class="ex">'+esc(c.ex)+'</div>'+
+          '<div class="ex" style="color:var(--blue)">'+esc(c.exEn)+'</div>'+
+          '<div class="tap">'+esc(c.pos)+' · '+esc(c.lvl.toUpperCase())+'</div></div>'+
+      '</div></div>'+
+    '<div class="fc-ctrl">'+
+      '<button class="btn ghost" id="fNo">↺ Again</button>'+
+      '<button class="btn green" id="fYes">✓ Got it</button>'+
+    '</div></div>';
+
+  $("#flipCard").onclick = e=>{
+    if(e.target.closest(".speak")) return;
+    f.flip = !f.flip;
+    $("#flipCard").classList.toggle("flip-on", f.flip);
+  };
+  $("#fYes").onclick = ()=>{
+    f.got++;
+    if(!ST.known.includes(c.ru)){ ST.known.push(c.ru); checkWordBadges(); }
+    bumpDaily(); addXp(4); saveState();
+    f.i++; f.flip=false; renderFlash();
+  };
+  $("#fNo").onclick = ()=>{ f.i++; f.flip=false; renderFlash(); };
+}
+
+/* ================================= ME ================================== */
+function renderMe(){
+  const l = levelOf(ST.xp);
+  const knownByLvl = {};
+  LEX.forEach(w=>{ if(ST.known.includes(w.ru)) knownByLvl[w.lvl]=(knownByLvl[w.lvl]||0)+1; });
+  const totalByLvl = {};
+  LEX.forEach(w=>{ totalByLvl[w.lvl]=(totalByLvl[w.lvl]||0)+1; });
+  const sample = ST.known.slice(-12).reverse();
+
+  $("#main").innerHTML =
+    '<div class="view">'+
+    '<div class="card center" style="background:linear-gradient(150deg,var(--gold-soft),var(--red-soft))">'+
+      '<div style="font-size:52px">🪆</div>'+
+      '<h2>Level '+l+'</h2>'+
+      '<p class="sub">'+ST.xp+' XP · '+xpIntoLevel(ST.xp)+" / "+xpForNext(l)+' to next level</p>'+
+      '<div class="bar-row"><span class="lbl">XP</span><span class="t"><i style="width:'+
+        Math.round(xpIntoLevel(ST.xp)/xpForNext(l)*100)+'%"></i></span></div>'+
+    '</div>'+
+    '<div class="stat-grid">'+
+      '<div class="stat"><div class="v">'+ST.streak+'🔥</div><div class="k">day streak</div></div>'+
+      '<div class="stat"><div class="v">'+ST.known.length+'</div><div class="k">words known</div></div>'+
+      '<div class="stat"><div class="v">'+ST.cleared.length+"/"+STATIONS.length+'</div><div class="k">stations</div></div>'+
+      '<div class="stat"><div class="v">'+ST.spellOk+'</div><div class="k">spells correct</div></div>'+
+    '</div>'+
+    '<div class="card"><h2>Progress by level</h2>'+
+      ["a1","a2","b1"].map(k=>{
+        const t=totalByLvl[k]||0, n=knownByLvl[k]||0;
+        return '<div class="bar-row"><span class="lbl">'+k.toUpperCase()+'</span>'+
+          '<span class="t"><i style="width:'+(t?Math.round(n/t*100):0)+'%"></i></span>'+
+          '<span class="n">'+n+"/"+t+'</span></div>';
+      }).join("")+
+    '</div>'+
+    '<div class="card"><h2>🏅 Badges '+ST.badges.length+"/"+BADGES.length+'</h2>'+
+      '<div class="badge-wrap">'+ BADGES.map(b=>{
+        const on = ST.badges.includes(b.id);
+        return '<div class="badge'+(on?"":" off")+'" title="'+esc(b.desc)+'">'+
+          '<div class="b">'+b.icon+'</div><div class="n">'+esc(b.name)+'</div></div>';
+      }).join("")+'</div></div>'+
+    (sample.length?'<div class="card"><h2>Recent words</h2><div class="row wrap">'+
+      sample.map(w=>'<span class="pill">'+esc(w)+'</span>').join("")+'</div></div>':"")+
+    '<div class="card"><h2>Reset</h2>'+
+      '<p class="sub">Start the journey from scratch on this device.</p>'+
+      '<button class="btn ghost sm" id="resetBtn">Erase progress</button></div>'+
+    '</div>';
+
+  $("#resetBtn").onclick = ()=>{
+    if(confirm("Erase all progress on this device?")){
+      ST = JSON.parse(JSON.stringify(DEFAULT_ST));
+      saveState(); hud(); go("map"); toast("Progress erased");
+    }
+  };
+}
+
+</script>
+
+
+<script>
+/* ===== p5_boot.js ===== */
+/* =========================================================================
+   РУССКИЙ ПУТЬ — boot: nav, delegated events, modal, service worker, init
+   ========================================================================= */
+
+/* -------------------------------- modal --------------------------------- */
+function openModal(html){
+  $("#modalSheet").innerHTML = html;
+  $("#modal").classList.remove("hidden");
+}
+function closeModal(){ $("#modal").classList.add("hidden"); $("#modalSheet").innerHTML=""; }
+$("#modal").addEventListener("click", e=>{ if(e.target.id==="modal") closeModal(); });
+
+/* --------------------------- delegated events --------------------------- */
+document.addEventListener("click", e=>{
+  const say = e.target.closest("[data-say]");
+  if(say){
+    e.stopPropagation();
+    e.preventDefault();
+    if(!speak(say.dataset.say)) toast("🔇 Audio not available here");
+    if(say.animate) say.animate(
+      [{transform:"scale(1)"},{transform:"scale(.88)"},{transform:"scale(1)"}],
+      {duration:180}
+    );
+  }
+}, true);
+
+/* --------------------------------- nav ---------------------------------- */
+$$("#nav button").forEach(b=>b.onclick = ()=>go(b.dataset.go));
+
+/* ---------------------------- service worker ---------------------------- */
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  window.addEventListener("load", ()=>{
+    navigator.serviceWorker.register("./sw.js").catch(()=>{});
+  });
+}
+
+/* --------------------------------- init --------------------------------- */
+(function init(){
+  const fresh = !localStorage.getItem(STORE_KEY);
+  hud();
+  touchStreak();
+  go("map");
+  if(fresh){
+    openModal(
+      '<div class="center">'+
+        '<div style="font-size:56px">🪆</div>'+
+        '<h2>Добро пожаловать!</h2>'+
+        '<p class="sub">Welcome to <b>Русский Путь</b> — the Russian Path. Learn the 33-letter '+
+        'alphabet, numbers and 400+ words, one playful station at a time.</p>'+
+        '<div class="choices">'+
+          '<button class="choice" id="wA">🅰️ Start with the alphabet <span class="mini">А through Й</span></button>'+
+          '<button class="choice" id="wN">🔢 Start with numbers <span class="mini">0–20</span></button>'+
+          '<button class="choice" id="wW">👋 Start with greetings <span class="mini">hello, thank you…</span></button>'+
+        '</div>'+
+        '<p class="muted mt">Correct answers earn XP ·7/10 clears a station · hearts keep it friendly.</p>'+
+      '</div>'
+    );
+    $("#wA").onclick = ()=>{ closeModal(); startStation("alpha1"); };
+    $("#wN").onclick = ()=>{ closeModal(); startStation("num1"); };
+    $("#wW").onclick = ()=>{ closeModal(); startStation("basics"); };
+  }
+})();
+
+</script>
+
+</body>
+</html>
